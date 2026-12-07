@@ -87,6 +87,8 @@
   .k-progression { color: var(--progression); }
   .k-useful { color: var(--useful); }
   .k-filler { color: var(--filler); opacity: .75; }
+  /* Eigene Ränge für besondere Menschen */
+  .k-sonder { color: #fff; border: 0; background: linear-gradient(90deg, var(--orange), #ff5fa2, var(--cyan)); box-shadow: 0 0 10px rgba(255,95,162,.45); }
   .legende { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: center; font-size: 13px; color: var(--muted); margin: -6px 0 18px; }
 
   /* "Item received"-Meldung beim Finden des eigenen Namens */
@@ -164,8 +166,15 @@
   const wert = (e) => art === "token" ? DE.format(e.token) : dauer(e.watch);
   const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  // Rang → Archipelago-Item-Klasse
-  function klasse(rang) {
+  // Eigene Ränge, unabhängig vom Platz (Name klein geschrieben → Rang)
+  const SONDERRANG = {
+    "celly_jelly": "Pulpup",
+  };
+
+  // Rang → Archipelago-Item-Klasse (oder eigener Rang)
+  function klasse(rang, name) {
+    const sonder = SONDERRANG[String(name || "").toLowerCase()];
+    if (sonder) return `<span class="klasse k-sonder">${esc(sonder)}</span>`;
     if (rang <= 3) return "";
     if (rang <= 10) return '<span class="klasse k-progression">Progression</span>';
     if (rang <= 50) return '<span class="klasse k-useful">Useful</span>';
@@ -209,7 +218,7 @@
       ? sichtbar.map(z => `
         <div class="zeile${such && z.e.name.toLowerCase() === such ? " treffer" : ""}">
           <span class="rang">#${z.rang}</span>
-          <span class="name">${esc(z.e.name)}${klasse(z.rang)}</span>
+          <span class="name">${esc(z.e.name)}${klasse(z.rang, z.e.name)}</span>
           <span class="wert">${wert(z.e)}</span>
         </div>`).join("")
       : `<div class="leer">${such ? "Niemand mit diesem Namen gefunden." : "Noch keine Einträge."}</div>`;
