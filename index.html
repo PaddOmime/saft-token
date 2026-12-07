@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🧃 Saft Token – Bestenliste der Saftbar</title>
+<meta name="description" content="Saft Token und Watchtime aller Zuschauer von PaddOmime">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧃</text></svg>">
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #151b24;
+    --panel-2: #1a2230;
+    --line: #263041;
+    --text: #eef4f8;
+    --muted: #93a3b5;
+    --orange: #ff3600;      /* Kanalfarbe 1 */
+    --cyan: #00e5ff;        /* Kanalfarbe 2 */
+    --gold: #ffd34d;
+    --silber: #d4d9e3;
+    --bronze: #e39a5c;
+    /* Archipelago-Itemfarben (wie im Archipelago-Client) */
+    --progression: #af99ef;
+    --useful: #6d8be8;
+    --filler: #00eeee;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--text);
+    /* Multiworld-Hintergrund: verbundene Punkte wie im Archipelago-Netz */
+    background:
+      radial-gradient(circle at 15% 10%, rgba(255,54,0,.18), transparent 40%),
+      radial-gradient(circle at 85% 30%, rgba(0,229,255,.14), transparent 45%),
+      radial-gradient(rgba(0,229,255,.18) 1px, transparent 1.5px) 0 0 / 28px 28px,
+      var(--bg);
+    background-attachment: fixed;
+    font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { text-align: center; margin-bottom: 28px; }
+  header h1 { font-size: clamp(28px, 5vw, 44px); margin: 0 0 6px; letter-spacing: -0.5px; }
+  header h1 span { color: var(--orange); }
+  header h1 em { font-style: normal; color: var(--cyan); }
+  .untertitel { display: inline-block; margin-top: 10px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--muted); background: rgba(21,27,36,.8); }
+  header p { margin: 0; color: var(--muted); }
+  header a { color: var(--cyan); text-decoration: none; font-weight: 600; }
+  header a:hover { text-decoration: underline; }
+
+  .tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 20px; }
+  .tab {
+    border: 1px solid var(--line); background: var(--panel); color: var(--muted);
+    padding: 10px 20px; border-radius: 999px; font-size: 15px; font-weight: 600; cursor: pointer;
+  }
+  .tab[aria-selected="true"] { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .tab:hover { border-color: var(--cyan); }
+
+  .podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 12px; align-items: end; margin-bottom: 24px; }
+  .platz {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+    padding: 18px 12px; text-align: center; min-width: 0;
+  }
+  .platz .medaille { font-size: 34px; line-height: 1; }
+  .platz .name { font-weight: 700; margin-top: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .platz .wert { color: var(--cyan); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .platz.p1 { padding-top: 28px; border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
+  .platz.p2 { border-color: var(--silber); }
+  .platz.p3 { border-color: var(--bronze); }
+
+  .suche { position: relative; margin-bottom: 14px; }
+  .suche input {
+    width: 100%; padding: 12px 16px 12px 42px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 16px;
+  }
+  .suche input:focus { outline: 2px solid var(--cyan); outline-offset: 1px; }
+  .suche::before { content: "🔎"; position: absolute; left: 14px; top: 50%; transform: translateY(-50%); opacity: .7; }
+
+  .liste { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .zeile { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; padding: 11px 18px; border-top: 1px solid var(--line); align-items: center; }
+  .zeile:first-child { border-top: 0; }
+  .zeile:nth-child(even) { background: var(--panel-2); }
+  .zeile .rang { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .zeile .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .zeile .wert { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+  .zeile.treffer { outline: 2px solid var(--orange); outline-offset: -2px; }
+  /* Archipelago-Item-Klassen als Rang-Stufen */
+  .klasse { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; padding: 2px 8px; border-radius: 999px; margin-left: 8px; vertical-align: 2px; border: 1px solid currentColor; }
+  .k-progression { color: var(--progression); }
+  .k-useful { color: var(--useful); }
+  .k-filler { color: var(--filler); opacity: .75; }
+  .legende { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: center; font-size: 13px; color: var(--muted); margin: -6px 0 18px; }
+
+  /* "Item received"-Meldung beim Finden des eigenen Namens */
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, calc(100% + 60px)); visibility: hidden; background: var(--panel); border: 1px solid var(--cyan); border-left: 4px solid var(--orange); padding: 12px 18px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.5); transition: transform .35s ease, visibility .35s; max-width: 92vw; }
+  .toast.zeigen { transform: translate(-50%, 0); visibility: visible; }
+  .toast b { color: var(--cyan); }
+  .leer { padding: 24px; text-align: center; color: var(--muted); }
+
+  .mehr { display: block; margin: 16px auto 0; }
+  [hidden] { display: none !important; }
+  footer { text-align: center; color: var(--muted); font-size: 14px; margin-top: 28px; }
+
+  @media (max-width: 520px) {
+    .podium { grid-template-columns: 1fr; }
+    .platz.p1 { order: -1; }
+    .zeile { grid-template-columns: 48px 1fr auto; padding: 10px 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🧃 <span>Saft Token</span> <em>Bestenliste</em></h1>
+    <p>Die Währung der Saftbar auf <a href="https://twitch.tv/paddomime" target="_blank" rel="noopener">twitch.tv/paddomime</a></p>
+    <div class="untertitel">🌐 Eine Multiworld aus Zuschauern – wer sammelt am meisten?</div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-art="token" aria-selected="true">🧃 Saft Token</button>
+    <button class="tab" role="tab" data-art="watch" aria-selected="false">⏱️ Watchtime</button>
+  </div>
+
+  <section class="podium" id="podium" aria-label="Top 3"></section>
+
+  <div class="legende">
+    <span><span class="klasse k-progression">Progression</span> Platz 4–10</span>
+    <span><span class="klasse k-useful">Useful</span> Platz 11–50</span>
+    <span><span class="klasse k-filler">Filler</span> ab Platz 51</span>
+  </div>
+
+  <div class="suche"><input id="suche" type="search" placeholder="Deinen Namen suchen …" autocomplete="off"></div>
+
+  <section class="liste" id="liste" aria-live="polite"><div class="leer">Lade Bestenliste …</div></section>
+  <button class="tab mehr" id="mehr" hidden>Mehr anzeigen</button>
+
+  <footer id="stand"></footer>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>
+  const DE = new Intl.NumberFormat("de-DE");
+  const SEITE = 100;               // so viele Einträge auf einmal
+  let daten = [];                  // [{name, token, watch}]
+  let art = "token";               // "token" oder "watch"
+  let anzahl = SEITE;
+  let zuletztGefunden = null;
+
+  // Minuten → "149 T 15 Std" / "3 Std 20 Min"
+  function dauer(min) {
+    const t = Math.floor(min / 1440), s = Math.floor(min % 1440 / 60), m = min % 60;
+    if (t > 0) return `${DE.format(t)} T ${s} Std`;
+    if (s > 0) return `${s} Std ${m} Min`;
+    return `${m} Min`;
+  }
+  const wert = (e) => art === "token" ? DE.format(e.token) : dauer(e.watch);
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // Rang → Archipelago-Item-Klasse
+  function klasse(rang) {
+    if (rang <= 3) return "";
+    if (rang <= 10) return '<span class="klasse k-progression">Progression</span>';
+    if (rang <= 50) return '<span class="klasse k-useful">Useful</span>';
+    return '<span class="klasse k-filler">Filler</span>';
+  }
+
+  // "Item received"-Meldung, wenn jemand seinen Namen genau eintippt
+  let toastZeit;
+  function toast(text) {
+    const t = document.getElementById("toast");
+    t.innerHTML = text;
+    t.classList.add("zeigen");
+    clearTimeout(toastZeit);
+    toastZeit = setTimeout(() => t.classList.remove("zeigen"), 3500);
+  }
+
+  function sortiert() {
+    return daten.filter(e => e[art] > 0).sort((a, b) => b[art] - a[art]);
+  }
+
+  function zeichnen() {
+    const liste = sortiert();
+    const such = document.getElementById("suche").value.trim().toLowerCase();
+
+    // Podium
+    const medaillen = ["🥇", "🥈", "🥉"];
+    const reihenfolge = [1, 0, 2];   // Silber links, Gold Mitte, Bronze rechts
+    document.getElementById("podium").innerHTML = reihenfolge.map(i => liste[i] ? `
+      <div class="platz p${i + 1}">
+        <div class="medaille">${medaillen[i]}</div>
+        <div class="name" title="${esc(liste[i].name)}">${esc(liste[i].name)}</div>
+        <div class="wert">${wert(liste[i])}</div>
+      </div>` : "").join("");
+
+    // Liste (mit Platzierung, auch beim Suchen)
+    let zeilen = liste.map((e, i) => ({ e, rang: i + 1 }));
+    if (such) zeilen = zeilen.filter(z => z.e.name.toLowerCase().includes(such));
+    const sichtbar = zeilen.slice(0, such ? 200 : anzahl);
+
+    document.getElementById("liste").innerHTML = sichtbar.length
+      ? sichtbar.map(z => `
+        <div class="zeile${such && z.e.name.toLowerCase() === such ? " treffer" : ""}">
+          <span class="rang">#${z.rang}</span>
+          <span class="name">${esc(z.e.name)}${klasse(z.rang)}</span>
+          <span class="wert">${wert(z.e)}</span>
+        </div>`).join("")
+      : `<div class="leer">${such ? "Niemand mit diesem Namen gefunden." : "Noch keine Einträge."}</div>`;
+
+    const genau = such && zeilen.find(z => z.e.name.toLowerCase() === such);
+    if (genau && genau.e.name !== zuletztGefunden) {
+      zuletztGefunden = genau.e.name;
+      toast(`🎁 <b>${esc(genau.e.name)}</b> received <b>Platz #${genau.rang}</b> (${wert(genau.e)})`);
+    }
+    if (!genau) zuletztGefunden = null;
+
+    document.getElementById("mehr").hidden = !!such || anzahl >= zeilen.length;
+  }
+
+  document.querySelectorAll(".tabs .tab").forEach(b => b.addEventListener("click", () => {
+    art = b.dataset.art;
+    anzahl = SEITE;
+    document.querySelectorAll(".tabs .tab").forEach(x => x.setAttribute("aria-selected", x === b));
+    zeichnen();
+  }));
+  document.getElementById("suche").addEventListener("input", zeichnen);
+  document.getElementById("mehr").addEventListener("click", () => { anzahl += SEITE; zeichnen(); });
+
+  // Daten laden (daten.json wird von Streamer.bot nach jedem Stream aktualisiert)
+  fetch("daten.json?" + Date.now())
+    .then(r => r.json())
+    .then(j => {
+      daten = j.twitch || [];
+      const stand = new Date(j.stand);
+      document.getElementById("stand").textContent =
+        `Stand: ${stand.toLocaleDateString("de-DE")} um ${stand.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr` +
+        ` · ${DE.format(daten.length)} Zuschauer · aktualisiert sich nach jedem Stream`;
+      zeichnen();
+    })
+    .catch(() => {
+      document.getElementById("liste").innerHTML =
+        '<div class="leer">Die Bestenliste konnte nicht geladen werden.<br>(Lokal geöffnet? Die Seite funktioniert erst auf GitHub Pages.)</div>';
+    });
+</script>
+</body>
+</html>
