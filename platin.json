@@ -1,0 +1,90 @@
+{
+  "stand": "08.12.2026 15:17",
+  "anzahl": 11,
+  "runs": [
+    {
+      "nr": 1,
+      "spiel": "Twilight Princess",
+      "status": "fertig",
+      "fertigAm": "",
+      "logo": "platin-logos/the-legend-of-zelda-twilight-princess.png"
+    },
+    {
+      "nr": 2,
+      "spiel": "Minecraft",
+      "status": "fertig",
+      "fertigAm": "",
+      "logo": "platin-logos/minecraft.png"
+    },
+    {
+      "nr": 3,
+      "spiel": "Star Fox 64",
+      "status": "fertig",
+      "fertigAm": "",
+      "logo": "platin-logos/star-fox-64.png"
+    },
+    {
+      "nr": 4,
+      "spiel": "Sonic Rush",
+      "status": "fertig",
+      "fertigAm": "",
+      "logo": "platin-logos/sonic-rush.png"
+    },
+    {
+      "nr": 5,
+      "spiel": "Donkey Kong Country Mirrored",
+      "status": "fertig",
+      "fertigAm": "",
+      "logo": "platin-logos/donkey-kong-country-mirrored.png"
+    },
+    {
+      "nr": 6,
+      "spiel": "Kirby Air Ride",
+      "status": "fertig",
+      "fertigAm": "",
+      "logo": "platin-logos/kirby-air-ride.png"
+    },
+    {
+      "nr": 7,
+      "spiel": "Saving Princess",
+      "status": "fertig",
+      "fertigAm": "",
+      "logo": "platin-logos/saving-princess.png"
+    },
+    {
+      "nr": 8,
+      "spiel": "Tombola",
+      "status": "fertig",
+      "fertigAm": "",
+      "logo": "platin-logos/tombola.png"
+    },
+    {
+      "nr": 9,
+      "spiel": "Super Mario World: Spicy Mycena Waffles",
+      "status": "fertig",
+      "fertigAm": "",
+      "logo": "platin-logos/super-mario-world-spicy-mycena-waffles.png"
+    },
+    {
+      "nr": 10,
+      "spiel": "Factorio w/ Bob's Mods",
+      "status": "fertig",
+      "fertigAm": "",
+      "logo": "platin-logos/factorio-w-bob-s-mods.png"
+    },
+    {
+      "nr": 11,
+      "spiel": "Another Crab's Treasure",
+      "status": "fertig",
+      "fertigAm": "",
+      "logo": "platin-logos/another-crab-s-treasure.png"
+    },
+    {
+      "nr": 0,
+      "spiel": "The Legend of Zelda: Phantom Hourglass",
+      "status": "naechstes",
+      "fertigAm": "",
+      "logo": "platin-logos/the-legend-of-zelda-phantom-hourglass.png"
+    }
+  ]
+}
