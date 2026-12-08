@@ -45,6 +45,8 @@
   .leise { color: var(--muted); }
 
   h2 { color: var(--cyan); font-size: 18px; margin: 0 0 12px; }
+  h2.staffel { margin-top: 26px; } h2.staffel:first-of-type { margin-top: 0; }
+  h2 small { color: var(--muted); font-weight: 600; font-size: 14px; }
   .gitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
   .run { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; position: relative; min-height: 150px; }
   .run .nr { position: absolute; top: 8px; left: 10px; font-weight: 800; color: var(--orange); font-size: 15px; }
@@ -83,7 +85,36 @@
     return `<div class="karte ${klasse}"><small>${titel}</small>${r.logo ? `<img src="${esc(r.logo)}" alt="">` : ""}<div class="name">${esc(r.spiel)}</div></div>`;
   }
 
+  // Staffeln: Größen der Reihe nach (z. B. [20, 15]); danach ist die nächste Staffel "offen". Neueste zuerst.
+  let GROESSEN = [20];
+  function staffelVon(nr) {
+    let start = 0;
+    for (let i = 0; i < GROESSEN.length; i++) { if (nr <= start + GROESSEN[i]) return { st: i + 1, groesse: GROESSEN[i] }; start += GROESSEN[i]; }
+    return { st: GROESSEN.length + 1, groesse: null };
+  }
+  function runHtml(r) {
+    return `<div class="run">
+      <span class="nr">#${r.nr}</span>
+      <div class="bild">${r.logo ? `<img src="${esc(r.logo)}" alt="${esc(r.spiel)}" loading="lazy">` : `<span class="platzhalter">🏆</span>`}</div>
+      <div class="titel">${esc(r.spiel)}</div>
+      ${r.fertigAm ? `<div class="datum">${datum(r.fertigAm)}</div>` : ""}
+    </div>`;
+  }
+  function staffelnHtml(fertig) {
+    if (!fertig.length) return `<h2>✅ Geschafft</h2><div class="leer">Noch nichts geschafft – aber bald!</div>`;
+    const anzahl = Math.max(...fertig.map((r) => staffelVon(r.nr).st));
+    let html = "";
+    for (let st = anzahl; st >= 1; st--) {
+      const teil = fertig.filter((r) => staffelVon(r.nr).st === st), gr = teil.length ? staffelVon(teil[0].nr).groesse : null;
+      const info = gr ? (teil.length >= gr ? "abgeschlossen" : teil.length + " / " + gr) : teil.length + (teil.length === 1 ? " Run" : " Runs");
+      html += `<h2 class="staffel">📺 Staffel ${st} <small>· ${info}</small></h2>
+        <div class="gitter">${teil.slice().reverse().map(runHtml).join("")}</div>`;
+    }
+    return html;
+  }
+
   fetch("platin.json?t=" + Date.now()).then((r) => r.json()).then((d) => {
+    if (Array.isArray(d.staffeln) && d.staffeln.length) GROESSEN = d.staffeln.map(Number).filter((n) => n > 0);
     const runs = d.runs || [], fertig = runs.filter((r) => r.status === "fertig");
     const laeuft = runs.find((r) => r.status === "laeuft"), naechstes = runs.find((r) => r.status === "naechstes");
     document.getElementById("inhalt").innerHTML = `
@@ -92,14 +123,7 @@
         ${karte("laeuft", "▶ LÄUFT GERADE", laeuft)}
         ${karte("naechstes", "⏭ ALS NÄCHSTES", naechstes)}
       </div>
-      <h2>✅ Geschafft</h2>
-      <div class="gitter">${fertig.slice().reverse().map((r) => `
-        <div class="run">
-          <span class="nr">#${r.nr}</span>
-          <div class="bild">${r.logo ? `<img src="${esc(r.logo)}" alt="${esc(r.spiel)}" loading="lazy">` : `<span class="platzhalter">🏆</span>`}</div>
-          <div class="titel">${esc(r.spiel)}</div>
-          ${r.fertigAm ? `<div class="datum">${datum(r.fertigAm)}</div>` : ""}
-        </div>`).join("") || `<div class="leer">Noch nichts geschafft – aber bald!</div>`}</div>`;
+      ${staffelnHtml(fertig)}`;
     document.getElementById("stand").textContent = d.stand ? "Stand: " + d.stand : "";
   }).catch(() => { document.getElementById("inhalt").innerHTML = `<div class="leer">Die Liste konnte nicht geladen werden.</div>`; });
 </script>

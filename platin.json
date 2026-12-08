@@ -1,5 +1,5 @@
 {
-  "stand": "08.12.2026 15:17",
+  "stand": "08.12.2026 16:06",
   "anzahl": 11,
   "runs": [
     {
@@ -86,5 +86,9 @@
       "fertigAm": "",
       "logo": "platin-logos/the-legend-of-zelda-phantom-hourglass.png"
     }
+  ],
+  "staffeln": [
+    20,
+    40
   ]
 }
