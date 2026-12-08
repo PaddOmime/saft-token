@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>📝 Wunschliste der Saftbar</title>
+<meta name="description" content="Wünsche der Community für den Kanal von PaddOmime">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
+<style>
+  :root {
+    --bg: #0d1117; --panel: #151b24; --panel-2: #1a2230; --line: #263041;
+    --text: #eef4f8; --muted: #93a3b5; --orange: #ff3600; --cyan: #00e5ff; --gruen: #3ddc84;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--text); font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(255,54,0,.18), transparent 40%),
+      radial-gradient(circle at 85% 30%, rgba(0,229,255,.14), transparent 45%),
+      radial-gradient(rgba(0,229,255,.18) 1px, transparent 1.5px) 0 0 / 28px 28px,
+      var(--bg);
+    background-attachment: fixed;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { text-align: center; margin-bottom: 22px; }
+  header h1 { font-size: clamp(28px, 5vw, 44px); margin: 0 0 6px; letter-spacing: -0.5px; }
+  header h1 span { color: var(--orange); }
+  header h1 em { font-style: normal; color: var(--cyan); }
+  header p { margin: 0; color: var(--muted); }
+  a { color: var(--cyan); text-decoration: none; font-weight: 600; }
+  a:hover { text-decoration: underline; }
+  .navi { display: flex; gap: 8px; justify-content: center; margin: 16px 0 22px; flex-wrap: wrap; }
+  .navi a { border: 1px solid var(--line); background: var(--panel); color: var(--muted); padding: 9px 18px; border-radius: 999px; text-decoration: none; }
+  .navi a.aktiv { background: var(--orange); border-color: var(--orange); color: #fff; }
+
+  .hilfe { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 18px; margin-bottom: 20px; color: var(--muted); }
+  .hilfe code { color: var(--orange); font: 700 15px ui-monospace, Consolas, monospace; }
+  .suche { margin-bottom: 16px; }
+  .suche input { width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 16px; }
+  h2 { color: var(--cyan); font-size: 18px; margin: 22px 0 10px; }
+  h2 small { color: var(--muted); font-weight: 600; font-size: 14px; }
+  .liste { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .w { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; padding: 11px 16px; border-top: 1px solid var(--line); }
+  .w:first-child { border-top: 0; } .w:nth-child(even) { background: var(--panel-2); }
+  .stimmen { text-align: center; } .stimmen b { display: block; font-size: 24px; color: var(--orange); line-height: 1; } .stimmen span { font-size: 11px; color: var(--muted); }
+  .w .text { font-weight: 700; word-break: break-word; } .w .meta { font-size: 13px; color: var(--muted); }
+  .nr { color: var(--muted); font: 600 14px ui-monospace, Consolas, monospace; cursor: pointer; }
+  .marke { font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+  .m-geplant { color: var(--cyan); } .m-erledigt { color: var(--gruen); }
+  .leer { padding: 24px; text-align: center; color: var(--muted); }
+  footer { text-align: center; color: var(--muted); font-size: 14px; margin-top: 28px; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, calc(100% + 60px)); visibility: hidden; background: var(--panel); border: 1px solid var(--cyan); border-left: 4px solid var(--orange); padding: 10px 16px; border-radius: 12px; transition: transform .3s, visibility .3s; }
+  .toast.zeigen { transform: translate(-50%, 0); visibility: visible; }
+  @media (max-width: 560px) { .wrap { padding: 20px 12px 48px; } .w { grid-template-columns: 52px 1fr; } .w .rechts { grid-column: 2; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📝 <span>Wunsch</span><em>liste</em></h1>
+    <p>Was soll als Nächstes auf <a href="https://twitch.tv/paddomime" target="_blank" rel="noopener">twitch.tv/paddomime</a> passieren? Spiele, Challenges, Ideen – alles darf rein.</p>
+  </header>
+  <nav class="navi">
+    <a href="index.html">🧃 Saft-Token-Bestenliste</a>
+    <a href="commands.html">📜 Commands</a>
+    <a href="platin.html">🏆 Platin-Randos</a>
+    <a href="wuensche.html" class="aktiv">📝 Wunschliste</a>
+  </nav>
+  <div class="hilfe">Im Chat: <code>!wunsch deine Idee</code> trägt etwas ein – gibt es schon etwas Ähnliches, zählt es als Stimme dafür. <code>!wunsch 12</code> stimmt für Wunsch #12 (Nummer anklicken zum Kopieren). Jede Person hat 1 Stimme pro Wunsch.</div>
+  <div class="suche"><input id="suche" type="search" placeholder="🔎 Wunsch suchen …" autocomplete="off"></div>
+  <div id="inhalt"><div class="leer">Lade Wünsche …</div></div>
+  <footer id="stand"></footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const datum = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? `${m[3]}.${m[2]}.${m[1]}` : ""; };
+  let alle = [];
+  function zeile(w) {
+    const marke = w.status === "geplant" ? `<span class="marke m-geplant">📅 geplant</span>` : w.status === "erledigt" ? `<span class="marke m-erledigt">✅ erfüllt</span>` : "";
+    return `<div class="w"><div class="stimmen"><b>${w.stimmen}</b><span>${w.stimmen === 1 ? "Stimme" : "Stimmen"}</span></div>
+      <div><div class="text">${esc(w.text)}</div><div class="meta"><span class="nr" data-nr="${w.nr}" title="Klicken: !wunsch ${w.nr} kopieren">#${w.nr}</span> · gewünscht von ${esc(w.von)}${w.zeit ? " am " + datum(w.zeit) : ""}${w.notiz ? " · " + esc(w.notiz) : ""}</div></div>
+      <div class="rechts">${marke}</div></div>`;
+  }
+  function zeichnen() {
+    const q = document.getElementById("suche").value.trim().toLowerCase();
+    const passt = (w) => !q || w.text.toLowerCase().includes(q) || String(w.nr) === q.replace("#", "");
+    const nachStimmen = (a, b) => b.stimmen - a.stimmen || a.nr - b.nr;
+    const offen = alle.filter((w) => (w.status === "offen" || w.status === "geplant") && passt(w)).sort(nachStimmen);
+    const erfuellt = alle.filter((w) => w.status === "erledigt" && passt(w)).sort((a, b) => b.nr - a.nr);
+    document.getElementById("inhalt").innerHTML =
+      `<h2>💡 Offene Wünsche <small>· ${offen.length}</small></h2><div class="liste">${offen.map(zeile).join("") || `<div class="leer">${q ? "Nichts gefunden." : "Noch keine Wünsche – schreib !wunsch in den Chat!"}</div>`}</div>`
+      + (erfuellt.length ? `<h2>✅ Erfüllt <small>· ${erfuellt.length}</small></h2><div class="liste">${erfuellt.map(zeile).join("")}</div>` : "");
+  }
+  document.getElementById("suche").addEventListener("input", zeichnen);
+  document.getElementById("inhalt").addEventListener("click", (e) => {
+    const n = e.target.closest(".nr"); if (!n) return;
+    navigator.clipboard.writeText("!wunsch " + n.dataset.nr).then(() => { const t = document.getElementById("toast"); t.textContent = "📋 „!wunsch " + n.dataset.nr + "“ kopiert – ab in den Chat!"; t.classList.add("zeigen"); setTimeout(() => t.classList.remove("zeigen"), 2200); });
+  });
+  fetch("wuensche.json?t=" + Date.now()).then((r) => r.json()).then((d) => {
+    alle = (d.wuensche || []).filter((w) => w.status !== "abgelehnt");
+    zeichnen();
+    document.getElementById("stand").textContent = d.stand ? "Stand: " + d.stand : "";
+  }).catch(() => { document.getElementById("inhalt").innerHTML = `<div class="leer">Die Wunschliste konnte nicht geladen werden.</div>`; });
+</script>
+</body>
+</html>
