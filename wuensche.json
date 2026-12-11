@@ -1,5 +1,5 @@
 {
-  "stand": "08.12.2026 16:36",
+  "stand": "11.12.2026 16:40",
   "wuensche": [
     {
       "nr": 1,
@@ -8,6 +8,24 @@
       "zeit": "2026-12-08",
       "stimmen": 1,
       "status": "abgelehnt",
+      "notiz": ""
+    },
+    {
+      "nr": 3,
+      "text": "Kingdom Hearts",
+      "von": "telmia0806",
+      "zeit": "2026-12-11",
+      "stimmen": 1,
+      "status": "offen",
+      "notiz": ""
+    },
+    {
+      "nr": 4,
+      "text": "Mod Gehalt Kappa",
+      "von": "erd_luigi",
+      "zeit": "2026-12-11",
+      "stimmen": 1,
+      "status": "offen",
       "notiz": ""
     }
   ]

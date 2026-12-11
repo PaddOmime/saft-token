@@ -1,5 +1,5 @@
 {
-  "stand": "08.12.2026 16:06",
+  "stand": "11.12.2026 16:45",
   "anzahl": 11,
   "runs": [
     {
@@ -82,7 +82,7 @@
     {
       "nr": 0,
       "spiel": "The Legend of Zelda: Phantom Hourglass",
-      "status": "naechstes",
+      "status": "laeuft",
       "fertigAm": "",
       "logo": "platin-logos/the-legend-of-zelda-phantom-hourglass.png"
     }
