@@ -65,6 +65,25 @@
   h2 { color: var(--cyan); font-size: 18px; margin: 28px 0 12px; }
   .leer { padding: 24px; text-align: center; color: var(--muted); }
   footer { text-align: center; color: var(--muted); font-size: 14px; margin-top: 28px; }
+  /* Klick auf eine Karte: groß ansehen (Umdrehen + Neigen mit der Maus), graue Karten wackeln nur */
+  .k { cursor: pointer; transition: transform .15s; }
+  .k:hover { transform: translateY(-4px); }
+  .k.wackeln { animation: wackeln .45s; }
+  @keyframes wackeln { 0%,100% { transform: none; } 20% { transform: rotate(-4deg); } 40% { transform: rotate(4deg); } 60% { transform: rotate(-3deg); } 80% { transform: rotate(2deg); } }
+  #zoom { position: fixed; inset: 0; background: rgba(5,8,18,.78); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 50; perspective: 1200px; }
+  #zoom.an { display: flex; }
+  #zoom .halter { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .12s; transform-style: preserve-3d; }
+  #zoom .k { width: 300px; height: 420px; cursor: default; padding: 16px 16px 22px; gap: 10px; animation: rein .7s cubic-bezier(.2,1.2,.3,1); }
+  #zoom .k:hover { transform: none; }
+  #zoom .k .bild { height: 190px; } #zoom .k .n { font-size: 24px; } #zoom .k .s { font-size: 13px; } #zoom .k .st, #zoom .k .nr { font-size: 13px; } #zoom .k .fu { font-size: 14px; } #zoom .k .fu b { font-size: 16px; }
+  #zoom .k .anzahl { top: 48px; font-size: 16px; }
+  #zoom .k::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgba(255,255,255,.28), transparent 45%); mix-blend-mode: screen; }
+  #zoom .k.glanz::after, #zoom .k.sonder::after { background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgba(255,255,255,.35), transparent 40%),
+    linear-gradient(115deg, transparent 30%, rgba(255,0,200,.18) 42%, rgba(0,229,255,.18) 50%, rgba(255,235,59,.18) 58%, transparent 70%); background-size: 100% 100%, 250% 250%; background-position: 0 0, var(--gx, 50%) var(--gy, 50%); }
+  @keyframes rein { from { transform: rotateY(180deg) scale(.4); opacity: 0; } 60% { opacity: 1; } to { transform: rotateY(0) scale(1); } }
+  #zoom .tipp { position: absolute; bottom: 24px; left: 0; right: 0; text-align: center; color: var(--muted); font-size: 14px; }
+  @media (prefers-reduced-motion: reduce) { .k, .k.wackeln, #zoom .k { animation: none; transition: none; } #zoom .halter { transform: none !important; } }
   @media (max-width: 520px) { .gitter { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .k { height: 230px; } .bild { height: 96px; } }
 </style>
 </head>
@@ -94,6 +113,7 @@
   <div class="gitter" id="gitter"><div class="leer">Lade Karten …</div></div>
   <div id="sonderBox" hidden><h2>💍 Sonderkarten</h2><div class="gitter" id="sonder"></div></div>
   <footer id="stand"></footer>
+  <div id="zoom"><div class="halter"></div><div class="tipp">Klicken oder Esc zum Schließen</div></div>
 </div>
 
 <script src="karten-daten.js"></script>
@@ -101,8 +121,11 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const FARBE = { 'Gewöhnlich':'#b3bdd9', 'Selten':'#00e676', 'Sehr selten':'#6b8cff', 'Besonders selten':'#ee00ee', 'Legendär':'#ffeb3b', 'Einzigartig':'#ffffff', 'Einmalig':'#ff7eb6' };
-const CHANCE = { 'Gewöhnlich':'80 %', 'Selten':'55 %', 'Sehr selten':'35 %', 'Besonders selten':'20 %', 'Legendär':'10 %', 'Einzigartig':'1 Gewinner', 'Einmalig':'Nur für eine' };
+const CHANCE = { 'Gewöhnlich':'80 %', 'Selten':'55 %', 'Sehr selten':'35 %', 'Besonders selten':'20 %', 'Legendär':'10 %', 'Einzigartig':'5 % · 1 Gewinner', 'Einmalig':'Nur für eine' };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+// Online (GitHub) sieht jeder nur die Sammlung zu dem Namen, den er eintippt.
+// Lokal (Studio → Werkzeuge → Kartenalbum, file://) sieht Paddy alles: Top-Liste, Namensvorschläge, Gesamtansicht.
+const ADMIN = location.protocol === 'file:';
 const D = window.SAFT_KARTEN || { karten: [], sonder: [], sammler: [] };
 const karten = (D.karten || []).slice().sort((a, b) => a.nr - b.nr);
 const sammler = (D.sammler || []).map(s => ({ ...s, anzahl: karten.filter(k => (s.karten || {})[String(k.nr)] > 0).length }));
@@ -110,13 +133,15 @@ sammler.sort((a, b) => b.anzahl - a.anzahl || String(a.name).localeCompare(Strin
 const wieViele = {}; for (const s of sammler) for (const [k, n] of Object.entries(s.karten || {})) if (n > 0) wieViele[k] = (wieViele[k] || 0) + 1;
 
 function karteHtml(k, besitz, modus, sonder) {
-  const f = FARBE[k.stufe] || '#b3bdd9', fehlt = modus === 'person' && !besitz;
+  const f = FARBE[k.stufe] || '#b3bdd9', fehlt = modus === 'grau' || ((modus === 'person' || modus === 'alle') && !besitz);
   const glanz = !fehlt && (k.stufe === 'Legendär' || k.stufe === 'Einzigartig') ? ' glanz' : '';
   const fuss = modus === 'person' ? (fehlt ? '<span>noch nicht gefangen</span><b>?</b>' : `<span>gefangen</span><b>${besitz}×</b>`)
-    : `<span>Fangchance</span><b>${CHANCE[k.stufe] || ''}</b>`;
+    : modus === 'grau' ? `<span>Fangchance</span><b>${CHANCE[k.stufe] || ''}</b>`
+    : fehlt ? '<span>noch unentdeckt</span><b>?</b>'
+    : `<span>${besitz} ${besitz === 1 ? 'Sammler' : 'Sammler'}</span><b>${CHANCE[k.stufe] || ''}</b>`;
   return `<div class="k${fehlt ? ' fehlt' : ''}${glanz}${sonder ? ' sonder' : ''}" style="--f:${f}">
     <div class="kopf"><span class="st">${esc(k.stufe)}</span><span class="nr">${sonder ? '💍' : '#' + String(k.nr).padStart(3, '0')}</span></div>
-    ${besitz > 1 ? `<span class="anzahl">×${besitz}</span>` : ''}
+    ${besitz > 1 && modus === 'person' ? `<span class="anzahl">×${besitz}</span>` : ''}
     <div class="bild"><img src="${esc(k.bild)}" alt="" loading="lazy"></div>
     <div><div class="n">${fehlt ? '???' : esc(k.name)}</div><div class="s">${esc(k.spiel)}</div></div>
     <div class="fu">${fuss}</div><div class="str"></div></div>`;
@@ -134,21 +159,44 @@ function zeigen(name) {
     const so = (D.sonder || []).filter(x => b[x.schl] > 0);
     $('sonderBox').hidden = !so.length; $('sonder').innerHTML = so.map(x => karteHtml(x, b[x.schl], 'person', true)).join('');
     if (location.hash.slice(1) !== encodeURIComponent(s.name)) history.replaceState(null, '', '#' + encodeURIComponent(s.name));
+  } else if (!ADMIN) {
+    $('gitter').innerHTML = karten.map(k => karteHtml(k, 0, 'grau')).join('') || '<div class="leer">Noch keine Karten.</div>';
+    if (!name) $('info').innerHTML = `<b>${karten.length}</b> Karten warten darauf, gefangen zu werden – tipp oben deinen <b>Twitch- oder YouTube-Namen</b> ein, um deine Sammlung zu sehen. 🎴`;
+    $('fortschrittBox').hidden = true; $('sonderBox').hidden = true;
+    if (!name && location.hash) history.replaceState(null, '', location.pathname);
   } else {
-    $('gitter').innerHTML = karten.map(k => karteHtml(k, 0, 'alle')).join('') || '<div class="leer">Noch keine Karten.</div>';
-    if (!name) $('info').innerHTML = `<b>${karten.length}</b> Karten · <b>${sammler.length}</b> Sammler – tipp oben deinen Namen ein, um deine Sammlung zu sehen.`;
+    $('gitter').innerHTML = karten.map(k => karteHtml(k, wieViele[String(k.nr)] || 0, 'alle')).join('') || '<div class="leer">Noch keine Karten.</div>';
+    const entdeckt = karten.filter(k => wieViele[String(k.nr)] > 0).length;
+    if (!name) $('info').innerHTML = `<b>${entdeckt} von ${karten.length}</b> Karten wurden schon entdeckt · <b>${sammler.length}</b> Sammler – tipp oben deinen Namen ein, um deine Sammlung zu sehen.`;
     $('fortschrittBox').hidden = true; $('sonderBox').hidden = true;
     if (!name && location.hash) history.replaceState(null, '', location.pathname);
   }
 }
 
-$('namen').innerHTML = sammler.map(s => `<option value="${esc(s.name)}">`).join('');
-$('top').innerHTML = sammler.slice(0, 10).map((s, i) => `<button data-n="${esc(s.name)}">${i + 1}. ${esc(s.name)} <b>${s.anzahl}</b></button>`).join('');
-$('top').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('name').value = b.dataset.n; zeigen(b.dataset.n); } });
+if (!ADMIN) { $('top').remove(); $('alle').textContent = 'Zeigen'; $('alle').onclick = () => zeigen($('name').value.trim()); }
+else $('namen').innerHTML = sammler.map(s => `<option value="${esc(s.name)}">`).join('');
+if (ADMIN) $('top').innerHTML = sammler.slice(0, 10).map((s, i) => `<button data-n="${esc(s.name)}">${i + 1}. ${esc(s.name)} <b>${s.anzahl}</b></button>`).join('');
+if (ADMIN) $('top').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('name').value = b.dataset.n; zeigen(b.dataset.n); } });
 $('name').addEventListener('change', () => zeigen($('name').value.trim()));
 $('name').addEventListener('keydown', e => { if (e.key === 'Enter') zeigen($('name').value.trim()); });
-$('alle').onclick = () => { $('name').value = ''; zeigen(''); };
+if (ADMIN) $('alle').onclick = () => { $('name').value = ''; zeigen(''); };
 if (D.stand) $('stand').textContent = 'Stand: ' + new Date(D.stand).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) + ' · wird nach jedem Stream aktualisiert';
+// ---- Karte groß ansehen ----
+document.addEventListener('click', e => {
+  const k = e.target.closest('.gitter .k'); if (!k) return;
+  if (k.classList.contains('fehlt')) { k.classList.remove('wackeln'); void k.offsetWidth; k.classList.add('wackeln'); return; }
+  const z = $('zoom'), h = z.querySelector('.halter');
+  h.innerHTML = ''; h.appendChild(k.cloneNode(true)); h.style.setProperty('--rx', '0deg'); h.style.setProperty('--ry', '0deg');
+  z.classList.add('an');
+});
+$('zoom').addEventListener('click', () => $('zoom').classList.remove('an'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('zoom').classList.remove('an'); });
+$('zoom').addEventListener('pointermove', e => {
+  const h = $('zoom').querySelector('.halter'), k = h.firstElementChild; if (!k) return;
+  const r = k.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  h.style.setProperty('--ry', ((x - .5) * 24).toFixed(1) + 'deg'); h.style.setProperty('--rx', ((.5 - y) * 24).toFixed(1) + 'deg');
+  k.style.setProperty('--gx', (x * 100).toFixed(0) + '%'); k.style.setProperty('--gy', (y * 100).toFixed(0) + '%');
+});
 const start = decodeURIComponent(location.hash.slice(1));
 $('name').value = start; zeigen(start);
 </script>
