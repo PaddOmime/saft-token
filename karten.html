@@ -32,6 +32,7 @@
   .suche { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 18px; }
   .suche label { font-weight: 700; }
   .suche input { flex: 1; min-width: 200px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font: inherit; }
+  .suche select { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; cursor: pointer; }
   .suche button { background: var(--panel-2); color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font: inherit; cursor: pointer; }
   .top { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
   .top button { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 14px; cursor: pointer; }
@@ -109,6 +110,15 @@
     <input id="name" list="namen" placeholder="Twitch- oder YouTube-Name eintippen …" autocomplete="off">
     <datalist id="namen"></datalist>
     <button id="alle">Alle Karten zeigen</button>
+    <label for="sort" class="sortL">↕️</label>
+    <select id="sort" title="Sortierung">
+      <option value="nr">Nach Nummer</option>
+      <option value="spiel">Nach Spiel</option>
+      <option value="stufe">Nach Seltenheit</option>
+      <option value="name">Nach Name (A–Z)</option>
+      <option value="besitz" class="nurPerson">Gefangen zuerst</option>
+      <option value="anzahl" class="nurPerson">Meiste Exemplare</option>
+    </select>
   </div>
   <div class="top" id="top"></div>
   <p class="info" id="info"></p>
@@ -151,6 +161,21 @@ function karteHtml(k, besitz, modus, sonder) {
 }
 
 // Karten nach Saison gruppiert anzeigen (neue Saisons können auch alte Spiele erweitern)
+const STUFEN = ['Gewöhnlich', 'Selten', 'Sehr selten', 'Besonders selten', 'Legendär', 'Einzigartig'];
+let sortArt = 'nr'; try { sortArt = localStorage.getItem('kartenSort') || 'nr'; } catch (e) {}
+let besitzVon = null;   // Sammlung der gerade angezeigten Person (für „Gefangen zuerst“)
+function sortieren(ks) {
+  const nr = (a, b) => a.nr - b.nr, bes = k => besitzVon ? (besitzVon[String(k.nr)] || 0) : 0;
+  const f = {
+    nr,
+    spiel: (a, b) => String(a.spiel).localeCompare(String(b.spiel), 'de') || String(a.bild).localeCompare(String(b.bild)) || nr(a, b),
+    stufe: (a, b) => STUFEN.indexOf(b.stufe) - STUFEN.indexOf(a.stufe) || nr(a, b),
+    name: (a, b) => String(a.name).localeCompare(String(b.name), 'de') || nr(a, b),
+    besitz: (a, b) => (bes(b) > 0) - (bes(a) > 0) || nr(a, b),
+    anzahl: (a, b) => bes(b) - bes(a) || nr(a, b),
+  }[sortArt] || nr;
+  return ks.slice().sort(f);
+}
 function saisons(html, zaehl, text) {
   const gr = {}; for (const k of karten) (gr[k.saison || 1] = gr[k.saison || 1] || []).push(k);
   const nrn = Object.keys(gr).map(Number).sort((a, b) => a - b);
@@ -158,12 +183,18 @@ function saisons(html, zaehl, text) {
   return nrn.map(n => {
     const ks = gr[n], z = zaehl ? ks.filter(zaehl).length : null;
     return `<h2 class="saison">🎴 Saison ${n} <small>${z === null ? ks.length + ' Karten' : z + ' / ' + ks.length + ' ' + text}</small></h2>`
-      + `<div class="gitter">${ks.map(html).join('')}</div>`;
+      + `<div class="gitter">${sortieren(ks).map(html).join('')}</div>`;
   }).join('');
 }
 
 function zeigen(name) {
   const s = name ? sammler.find(x => String(x.name).toLowerCase() === name.toLowerCase()) : null;
+  besitzVon = s ? (s.karten || {}) : null;
+  // „Gefangen zuerst“ / „Meiste Exemplare“ nur in der eigenen Sammlung (Admin-Gesamtansicht: nach Sammlern)
+  for (const o of document.querySelectorAll('#sort .nurPerson')) o.hidden = !s && !ADMIN;
+  if (!s && !ADMIN && (sortArt === 'besitz' || sortArt === 'anzahl')) { sortArt = 'nr'; $('sort').value = 'nr'; }
+  if (!s && ADMIN) besitzVon = wieViele;
+  letzterName = name;
   if (name && !s) { $('info').innerHTML = `Keine Sammlung für <b>${esc(name)}</b> gefunden – vielleicht noch kein <b>!startcards</b> geschrieben?`; }
   if (s) {
     const b = s.karten || {};
@@ -212,6 +243,9 @@ $('zoom').addEventListener('pointermove', e => {
   h.style.setProperty('--ry', ((x - .5) * 24).toFixed(1) + 'deg'); h.style.setProperty('--rx', ((.5 - y) * 24).toFixed(1) + 'deg');
   k.style.setProperty('--gx', (x * 100).toFixed(0) + '%'); k.style.setProperty('--gy', (y * 100).toFixed(0) + '%');
 });
+let letzterName = '';
+$('sort').value = sortArt; if (!$('sort').value) { sortArt = 'nr'; $('sort').value = 'nr'; }
+$('sort').addEventListener('change', () => { sortArt = $('sort').value; try { localStorage.setItem('kartenSort', sortArt); } catch (e) {} zeigen(letzterName); });
 const start = decodeURIComponent(location.hash.slice(1));
 $('name').value = start; zeigen(start);
 </script>
