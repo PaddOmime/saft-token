@@ -63,6 +63,9 @@
   .k.sonder .n { color: #ffd36b; }
   .k.sonder .str { background: linear-gradient(90deg,#ff7eb6 0 50%,#ffd36b 0); }
   h2 { color: var(--cyan); font-size: 18px; margin: 28px 0 12px; }
+  h2.saison { display: flex; align-items: baseline; gap: 12px; }
+  h2.saison small { color: #9aa6d6; font-size: 13px; font-weight: 600; }
+  #gitter > h2.saison:first-child { margin-top: 8px; }
   .leer { padding: 24px; text-align: center; color: var(--muted); }
   footer { text-align: center; color: var(--muted); font-size: 14px; margin-top: 28px; }
   /* Klick auf eine Karte: groß ansehen (Umdrehen + Neigen mit der Maus), graue Karten wackeln nur */
@@ -110,7 +113,7 @@
   <div class="top" id="top"></div>
   <p class="info" id="info"></p>
   <div class="fortschritt" id="fortschrittBox" hidden><div id="fortschritt"></div></div>
-  <div class="gitter" id="gitter"><div class="leer">Lade Karten …</div></div>
+  <div id="gitter"><div class="leer">Lade Karten …</div></div>
   <div id="sonderBox" hidden><h2>💍 Sonderkarten</h2><div class="gitter" id="sonder"></div></div>
   <footer id="stand"></footer>
   <div id="zoom"><div class="halter"></div><div class="tipp">Klicken oder Esc zum Schließen</div></div>
@@ -140,11 +143,23 @@ function karteHtml(k, besitz, modus, sonder) {
     : fehlt ? '<span>noch unentdeckt</span><b>?</b>'
     : `<span>${besitz} ${besitz === 1 ? 'Sammler' : 'Sammler'}</span><b>${CHANCE[k.stufe] || ''}</b>`;
   return `<div class="k${fehlt ? ' fehlt' : ''}${glanz}${sonder ? ' sonder' : ''}" style="--f:${f}">
-    <div class="kopf"><span class="st">${esc(k.stufe)}</span><span class="nr">${sonder ? '💍' : '#' + String(k.nr).padStart(3, '0')}</span></div>
+    <div class="kopf"><span class="st">${esc(k.stufe)}</span><span class="nr">${sonder ? '💍' : 'S' + (k.saison || 1) + ' · #' + String(k.nr).padStart(3, '0')}</span></div>
     ${besitz > 1 && modus === 'person' ? `<span class="anzahl">×${besitz}</span>` : ''}
     <div class="bild"><img src="${esc(k.bild)}" alt="" loading="lazy"></div>
     <div><div class="n">${fehlt ? '???' : esc(k.name)}</div><div class="s">${esc(k.spiel)}</div></div>
     <div class="fu">${fuss}</div><div class="str"></div></div>`;
+}
+
+// Karten nach Saison gruppiert anzeigen (neue Saisons können auch alte Spiele erweitern)
+function saisons(html, zaehl, text) {
+  const gr = {}; for (const k of karten) (gr[k.saison || 1] = gr[k.saison || 1] || []).push(k);
+  const nrn = Object.keys(gr).map(Number).sort((a, b) => a - b);
+  if (!nrn.length) return '<div class="leer">Noch keine Karten.</div>';
+  return nrn.map(n => {
+    const ks = gr[n], z = zaehl ? ks.filter(zaehl).length : null;
+    return `<h2 class="saison">🎴 Saison ${n} <small>${z === null ? ks.length + ' Karten' : z + ' / ' + ks.length + ' ' + text}</small></h2>`
+      + `<div class="gitter">${ks.map(html).join('')}</div>`;
+  }).join('');
 }
 
 function zeigen(name) {
@@ -152,7 +167,7 @@ function zeigen(name) {
   if (name && !s) { $('info').innerHTML = `Keine Sammlung für <b>${esc(name)}</b> gefunden – vielleicht noch kein <b>!startcards</b> geschrieben?`; }
   if (s) {
     const b = s.karten || {};
-    $('gitter').innerHTML = karten.map(k => karteHtml(k, b[String(k.nr)] || 0, 'person')).join('') || '<div class="leer">Noch keine Karten.</div>';
+    $('gitter').innerHTML = saisons(k => karteHtml(k, b[String(k.nr)] || 0, 'person'), k => b[String(k.nr)] > 0, 'gefangen');
     const platz = sammler.indexOf(s) + 1, dubl = karten.reduce((n, k) => n + Math.max(0, (b[String(k.nr)] || 0) - 1), 0);
     $('info').innerHTML = `<b>${esc(s.name)}</b> hat <b>${s.anzahl} von ${karten.length}</b> Karten` + (dubl ? ` · ${dubl} Dubletten` : '') + ` · Platz ${platz} von ${sammler.length} Sammlern`;
     $('fortschrittBox').hidden = false; $('fortschritt').style.width = (karten.length ? s.anzahl / karten.length * 100 : 0) + '%';
@@ -160,12 +175,12 @@ function zeigen(name) {
     $('sonderBox').hidden = !so.length; $('sonder').innerHTML = so.map(x => karteHtml(x, b[x.schl], 'person', true)).join('');
     if (location.hash.slice(1) !== encodeURIComponent(s.name)) history.replaceState(null, '', '#' + encodeURIComponent(s.name));
   } else if (!ADMIN) {
-    $('gitter').innerHTML = karten.map(k => karteHtml(k, 0, 'grau')).join('') || '<div class="leer">Noch keine Karten.</div>';
+    $('gitter').innerHTML = saisons(k => karteHtml(k, 0, 'grau'));
     if (!name) $('info').innerHTML = `<b>${karten.length}</b> Karten warten darauf, gefangen zu werden – tipp oben deinen <b>Twitch- oder YouTube-Namen</b> ein, um deine Sammlung zu sehen. 🎴`;
     $('fortschrittBox').hidden = true; $('sonderBox').hidden = true;
     if (!name && location.hash) history.replaceState(null, '', location.pathname);
   } else {
-    $('gitter').innerHTML = karten.map(k => karteHtml(k, wieViele[String(k.nr)] || 0, 'alle')).join('') || '<div class="leer">Noch keine Karten.</div>';
+    $('gitter').innerHTML = saisons(k => karteHtml(k, wieViele[String(k.nr)] || 0, 'alle'), k => wieViele[String(k.nr)] > 0, 'entdeckt');
     const entdeckt = karten.filter(k => wieViele[String(k.nr)] > 0).length;
     if (!name) $('info').innerHTML = `<b>${entdeckt} von ${karten.length}</b> Karten wurden schon entdeckt · <b>${sammler.length}</b> Sammler – tipp oben deinen Namen ein, um deine Sammlung zu sehen.`;
     $('fortschrittBox').hidden = true; $('sonderBox').hidden = true;
