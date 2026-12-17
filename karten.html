@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎴 Saftbar-Sammelkarten</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎴</text></svg>">
+<style>
+  :root {
+    --bg: #0d1117; --panel: #151b24; --panel-2: #1a2230; --line: #263041;
+    --text: #eef4f8; --muted: #93a3b5; --orange: #ff3600; --cyan: #00e5ff; --gruen: #3ddc84;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--text); font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(255,54,0,.18), transparent 40%),
+      radial-gradient(circle at 85% 30%, rgba(0,229,255,.14), transparent 45%),
+      radial-gradient(rgba(0,229,255,.18) 1px, transparent 1.5px) 0 0 / 28px 28px,
+      var(--bg);
+    background-attachment: fixed;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { text-align: center; margin-bottom: 22px; }
+  header h1 { font-size: clamp(28px, 5vw, 44px); margin: 0 0 6px; letter-spacing: -0.5px; }
+  header h1 span { color: var(--orange); } header h1 em { font-style: normal; color: var(--cyan); }
+  header p { margin: 0; color: var(--muted); }
+  a { color: var(--cyan); text-decoration: none; font-weight: 600; }
+  .navi { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 24px; }
+  .navi a { border: 1px solid var(--line); background: var(--panel); color: var(--muted); padding: 9px 18px; border-radius: 999px; text-decoration: none; }
+  .navi a.aktiv { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .suche { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 18px; }
+  .suche label { font-weight: 700; }
+  .suche input { flex: 1; min-width: 200px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font: inherit; }
+  .suche button { background: var(--panel-2); color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font: inherit; cursor: pointer; }
+  .top { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+  .top button { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+  .top button b { color: var(--orange); }
+  .info { text-align: center; color: var(--muted); margin: 0 0 16px; min-height: 24px; }
+  .info b { color: var(--text); }
+  .fortschritt { height: 10px; border-radius: 99px; background: var(--panel-2); overflow: hidden; margin: 0 auto 22px; max-width: 520px; }
+  .fortschritt div { height: 100%; background: linear-gradient(90deg, var(--orange), var(--cyan)); width: 0; transition: width .4s; }
+  .gitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 16px; }
+  .k { height: 252px; background: #12183a; border: 3px solid var(--f); border-radius: 13px; padding: 10px 10px 14px; display: flex; flex-direction: column; gap: 6px; position: relative; overflow: hidden; }
+  .kopf { display: flex; justify-content: space-between; align-items: center; }
+  .st { background: var(--f); color: #10142b; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 99px; }
+  .nr { font-size: 11px; color: #9aa6d6; }
+  .bild { height: 112px; border-radius: 9px; background: #1d2547; display: flex; align-items: center; justify-content: center; }
+  .bild img { max-width: 92%; max-height: 92%; object-fit: contain; }
+  .n { font-size: 15px; font-weight: 800; line-height: 1.15; }
+  .s { font-size: 11px; color: #c9d3f5; }
+  .fu { margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; color: #9aa6d6; }
+  .fu b { color: var(--f); font-size: 12px; }
+  .str { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: linear-gradient(90deg,#ee00ee 0 20%,#00e676 0 40%,#af99ef 0 60%,#6b8cff 0 80%,#ffeb3b 0); }
+  .glanz { box-shadow: 0 0 16px color-mix(in srgb, var(--f) 55%, transparent); }
+  .anzahl { position: absolute; top: 34px; right: 14px; background: var(--orange); color: #fff; font-weight: 800; font-size: 13px; border-radius: 99px; padding: 1px 9px; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+  .k.fehlt { border-color: #2a3463; background: #0f1430; }
+  .k.fehlt .st { background: #2a3463; color: #9aa6d6; }
+  .k.fehlt .bild img { filter: brightness(0) opacity(.55); }
+  .k.fehlt .n, .k.fehlt .fu b { color: #55608a; }
+  .k.fehlt .str { opacity: .25; }
+  .k.sonder { background: #2a1530; border-color: #ff7eb6; box-shadow: 0 0 0 3px #ffd36b, 0 0 18px rgba(255,126,182,.5); }
+  .k.sonder .n { color: #ffd36b; }
+  .k.sonder .str { background: linear-gradient(90deg,#ff7eb6 0 50%,#ffd36b 0); }
+  h2 { color: var(--cyan); font-size: 18px; margin: 28px 0 12px; }
+  .leer { padding: 24px; text-align: center; color: var(--muted); }
+  footer { text-align: center; color: var(--muted); font-size: 14px; margin-top: 28px; }
+  @media (max-width: 520px) { .gitter { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .k { height: 230px; } .bild { height: 96px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎴 <span>Saftbar</span>-<em>Sammelkarten</em></h1>
+    <p>Karten fangen im Stream auf <a href="https://twitch.tv/paddomime" target="_blank" rel="noopener">twitch.tv/paddomime</a> mit <b>!catch</b> – los geht's mit <b>!startcards</b></p>
+  </header>
+  <nav class="navi">
+    <a href="index.html">🧃 Saft-Token-Bestenliste</a>
+    <a href="commands.html">📜 Commands</a>
+    <a href="platin.html">🏆 Platin-Randos</a>
+    <a href="wuensche.html">📝 Wunschliste</a>
+    <a href="karten.html" class="aktiv">🎴 Sammelkarten</a>
+  </nav>
+
+  <div class="suche">
+    <label for="name">🔍 Deine Sammlung:</label>
+    <input id="name" list="namen" placeholder="Twitch- oder YouTube-Name eintippen …" autocomplete="off">
+    <datalist id="namen"></datalist>
+    <button id="alle">Alle Karten zeigen</button>
+  </div>
+  <div class="top" id="top"></div>
+  <p class="info" id="info"></p>
+  <div class="fortschritt" id="fortschrittBox" hidden><div id="fortschritt"></div></div>
+  <div class="gitter" id="gitter"><div class="leer">Lade Karten …</div></div>
+  <div id="sonderBox" hidden><h2>💍 Sonderkarten</h2><div class="gitter" id="sonder"></div></div>
+  <footer id="stand"></footer>
+</div>
+
+<script src="karten-daten.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const FARBE = { 'Gewöhnlich':'#b3bdd9', 'Selten':'#00e676', 'Sehr selten':'#6b8cff', 'Besonders selten':'#ee00ee', 'Legendär':'#ffeb3b', 'Einzigartig':'#ffffff', 'Einmalig':'#ff7eb6' };
+const CHANCE = { 'Gewöhnlich':'80 %', 'Selten':'55 %', 'Sehr selten':'35 %', 'Besonders selten':'20 %', 'Legendär':'10 %', 'Einzigartig':'1 Gewinner', 'Einmalig':'Nur für eine' };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const D = window.SAFT_KARTEN || { karten: [], sonder: [], sammler: [] };
+const karten = (D.karten || []).slice().sort((a, b) => a.nr - b.nr);
+const sammler = (D.sammler || []).map(s => ({ ...s, anzahl: karten.filter(k => (s.karten || {})[String(k.nr)] > 0).length }));
+sammler.sort((a, b) => b.anzahl - a.anzahl || String(a.name).localeCompare(String(b.name), 'de'));
+const wieViele = {}; for (const s of sammler) for (const [k, n] of Object.entries(s.karten || {})) if (n > 0) wieViele[k] = (wieViele[k] || 0) + 1;
+
+function karteHtml(k, besitz, modus, sonder) {
+  const f = FARBE[k.stufe] || '#b3bdd9', fehlt = modus === 'person' && !besitz;
+  const glanz = !fehlt && (k.stufe === 'Legendär' || k.stufe === 'Einzigartig') ? ' glanz' : '';
+  const fuss = modus === 'person' ? (fehlt ? '<span>noch nicht gefangen</span><b>?</b>' : `<span>gefangen</span><b>${besitz}×</b>`)
+    : `<span>Fangchance</span><b>${CHANCE[k.stufe] || ''}</b>`;
+  return `<div class="k${fehlt ? ' fehlt' : ''}${glanz}${sonder ? ' sonder' : ''}" style="--f:${f}">
+    <div class="kopf"><span class="st">${esc(k.stufe)}</span><span class="nr">${sonder ? '💍' : '#' + String(k.nr).padStart(3, '0')}</span></div>
+    ${besitz > 1 ? `<span class="anzahl">×${besitz}</span>` : ''}
+    <div class="bild"><img src="${esc(k.bild)}" alt="" loading="lazy"></div>
+    <div><div class="n">${fehlt ? '???' : esc(k.name)}</div><div class="s">${esc(k.spiel)}</div></div>
+    <div class="fu">${fuss}</div><div class="str"></div></div>`;
+}
+
+function zeigen(name) {
+  const s = name ? sammler.find(x => String(x.name).toLowerCase() === name.toLowerCase()) : null;
+  if (name && !s) { $('info').innerHTML = `Keine Sammlung für <b>${esc(name)}</b> gefunden – vielleicht noch kein <b>!startcards</b> geschrieben?`; }
+  if (s) {
+    const b = s.karten || {};
+    $('gitter').innerHTML = karten.map(k => karteHtml(k, b[String(k.nr)] || 0, 'person')).join('') || '<div class="leer">Noch keine Karten.</div>';
+    const platz = sammler.indexOf(s) + 1, dubl = karten.reduce((n, k) => n + Math.max(0, (b[String(k.nr)] || 0) - 1), 0);
+    $('info').innerHTML = `<b>${esc(s.name)}</b> hat <b>${s.anzahl} von ${karten.length}</b> Karten` + (dubl ? ` · ${dubl} Dubletten` : '') + ` · Platz ${platz} von ${sammler.length} Sammlern`;
+    $('fortschrittBox').hidden = false; $('fortschritt').style.width = (karten.length ? s.anzahl / karten.length * 100 : 0) + '%';
+    const so = (D.sonder || []).filter(x => b[x.schl] > 0);
+    $('sonderBox').hidden = !so.length; $('sonder').innerHTML = so.map(x => karteHtml(x, b[x.schl], 'person', true)).join('');
+    if (location.hash.slice(1) !== encodeURIComponent(s.name)) history.replaceState(null, '', '#' + encodeURIComponent(s.name));
+  } else {
+    $('gitter').innerHTML = karten.map(k => karteHtml(k, 0, 'alle')).join('') || '<div class="leer">Noch keine Karten.</div>';
+    if (!name) $('info').innerHTML = `<b>${karten.length}</b> Karten · <b>${sammler.length}</b> Sammler – tipp oben deinen Namen ein, um deine Sammlung zu sehen.`;
+    $('fortschrittBox').hidden = true; $('sonderBox').hidden = true;
+    if (!name && location.hash) history.replaceState(null, '', location.pathname);
+  }
+}
+
+$('namen').innerHTML = sammler.map(s => `<option value="${esc(s.name)}">`).join('');
+$('top').innerHTML = sammler.slice(0, 10).map((s, i) => `<button data-n="${esc(s.name)}">${i + 1}. ${esc(s.name)} <b>${s.anzahl}</b></button>`).join('');
+$('top').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('name').value = b.dataset.n; zeigen(b.dataset.n); } });
+$('name').addEventListener('change', () => zeigen($('name').value.trim()));
+$('name').addEventListener('keydown', e => { if (e.key === 'Enter') zeigen($('name').value.trim()); });
+$('alle').onclick = () => { $('name').value = ''; zeigen(''); };
+if (D.stand) $('stand').textContent = 'Stand: ' + new Date(D.stand).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) + ' · wird nach jedem Stream aktualisiert';
+const start = decodeURIComponent(location.hash.slice(1));
+$('name').value = start; zeigen(start);
+</script>
+</body>
+</html>
