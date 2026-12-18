@@ -89,9 +89,28 @@
   #zoom .tipp { position: absolute; bottom: 24px; left: 0; right: 0; text-align: center; color: var(--muted); font-size: 14px; }
   @media (prefers-reduced-motion: reduce) { .k, .k.wackeln, #zoom .k { animation: none; transition: none; } #zoom .halter { transform: none !important; } }
   @media (max-width: 520px) { .gitter { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .k { height: 230px; } .bild { height: 96px; } }
+  /* ---------- Karten-Events (Weihnachten, Neujahr …): Banner + Deko, nur im Event-Zeitraum ---------- */
+  .event { display: none; position: relative; overflow: hidden; margin: 0 auto 22px; max-width: 760px; border-radius: 16px; padding: 14px 20px 14px 74px; text-align: left;
+    background: linear-gradient(120deg, var(--e1), var(--e2)); border: 2px solid var(--e3); box-shadow: 0 6px 26px color-mix(in srgb, var(--e3) 35%, transparent); }
+  .event.an { display: block; }
+  .event .em { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 40px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.4)); }
+  .event b { font-size: 18px; display: block; } .event span { color: #e9eefc; font-size: 14px; } .event small { display: block; color: #cfd8f5; font-size: 12px; margin-top: 2px; }
+  .event.weihnachten { --e1: #7a0f1c; --e2: #0f4d2a; --e3: #ffd36b; }
+  .event.neujahr { --e1: #1a1450; --e2: #3d0f55; --e3: #ffd54a; }
+  .event.ostern { --e1: #3a7a4a; --e2: #6a4a9a; --e3: #ffb3d1; }
+  .event.sommer { --e1: #0a5f8f; --e2: #d98a00; --e3: #ffe28a; }
+  .event.sonst { --e1: #2a1a5a; --e2: #5a1a3a; --e3: #00e5ff; }
+  .event.weihnachten::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px;
+    background: radial-gradient(circle at 10px 4px, #ff4b4b 3px, transparent 4px) 0 0 / 40px 8px, radial-gradient(circle at 30px 4px, #ffd36b 3px, transparent 4px) 0 0 / 40px 8px; }
+  #deko { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .wrap { position: relative; z-index: 1; }
+  body.ev-weihnachten header h1 span::before { content: "🎅"; font-size: .6em; vertical-align: super; margin-right: -.15em; }
+  body.ev-weihnachten .k:not(.fehlt) .str { background: repeating-linear-gradient(90deg,#e3172f 0 10px,#fff 0 20px); }
+  @media (prefers-reduced-motion: reduce) { #deko { display: none; } }
 </style>
 </head>
 <body>
+<canvas id="deko" aria-hidden="true"></canvas>
 <div class="wrap">
   <header>
     <h1>🎴 <span>Saftbar</span>-<em>Sammelkarten</em></h1>
@@ -120,6 +139,7 @@
       <option value="anzahl" class="nurPerson">Meiste Exemplare</option>
     </select>
   </div>
+  <div class="event" id="event"><span class="em" id="evEm"></span><b id="evName"></b><span id="evText"></span><small id="evEnde"></small></div>
   <div class="top" id="top"></div>
   <p class="info" id="info"></p>
   <div class="fortschritt" id="fortschrittBox" hidden><div id="fortschritt"></div></div>
@@ -130,6 +150,51 @@
 </div>
 
 <script src="karten-daten.js"></script>
+<script>
+'use strict';
+// ---------- Karten-Events: Daten kommen aus karten-daten.js (events), sonst gelten die Standard-Zeiträume ----------
+(function () {
+  const jetzt = new Date(), J = jetzt.getFullYear();
+  const tag = (j, m, d, ende) => ende ? new Date(j, m - 1, d, 23, 59, 59) : new Date(j, m - 1, d);
+  const STANDARD = [
+    { id: 'weihnachten', name: 'Weihnachten', emoji: '🎄', text: '!gift = 🖼 Goldrahmen · dein erster Fang im Event = 🖼 Goldrahmen · manchmal springt aus dem Geschenk eine seltene Karte',
+      start: tag(J, 12, 18), ende: tag(J, 12, 30, true) },
+    { id: 'neujahr', name: 'Neujahr', emoji: '🎆', text: 'mehr Karten · seltene Karten öfter · !{jahr} = 🖼 Goldrahmen · erster Fang = 🖼 Goldrahmen',
+      start: jetzt.getMonth() === 0 ? tag(J - 1, 12, 31) : tag(J, 12, 31), ende: jetzt.getMonth() === 0 ? tag(J, 1, 14, true) : tag(J + 1, 1, 14, true) }
+  ];
+  const daten = (window.SAFT_KARTEN && Array.isArray(window.SAFT_KARTEN.events)) ? window.SAFT_KARTEN.events.map(e => ({ ...e, start: new Date(e.start), ende: new Date(e.ende) })) : STANDARD;
+  const ev = daten.find(e => e.start <= jetzt && jetzt <= e.ende);
+  if (!ev) return;
+  const art = ['weihnachten', 'neujahr', 'ostern', 'sommer'].includes(ev.id) ? ev.id : ev.id === 'strand' ? 'sommer' : 'sonst';
+  const jahr = String(ev.ende.getFullYear());
+  document.body.classList.add('ev-' + art);
+  const box = document.getElementById('event'); box.classList.add('an', art);
+  document.getElementById('evEm').textContent = ev.emoji || '🎉';
+  document.getElementById('evName').textContent = String(ev.name || 'Event').replace('{jahr}', jahr);
+  document.getElementById('evText').textContent = String(ev.text || '').replaceAll('{jahr}', jahr);
+  const bis = ev.ende.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+  document.getElementById('evEnde').textContent = 'läuft bis ' + bis + ' – im Stream auf twitch.tv/paddomime';
+  // Deko im Hintergrund: Schnee (Weihnachten), Glitzer + Konfetti (Neujahr) – sparsam, stoppt im Hintergrund-Tab
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !['weihnachten', 'neujahr'].includes(art)) return;
+  const c = document.getElementById('deko'), x = c.getContext('2d'); let W = 0, H = 0;
+  const groesse = () => { W = c.width = innerWidth; H = c.height = innerHeight; }; groesse(); addEventListener('resize', groesse);
+  const N = Math.min(90, Math.round(innerWidth / 16)), farben = ['#ffd54a', '#ff6ad5', '#3ee0ff', '#5bff9a', '#ffffff'];
+  const teile = Array.from({ length: N }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1 + Math.random() * 2.6, v: .3 + Math.random() * .8, p: Math.random() * 6.3, f: farben[Math.floor(Math.random() * 5)], w: Math.random() * 6.3 }));
+  let zuletzt = 0;
+  function bild(t) {
+    requestAnimationFrame(bild); if (t - zuletzt < 33) return; zuletzt = t;   // ~30 fps reicht
+    x.clearRect(0, 0, W, H);
+    for (const s of teile) {
+      s.y += s.v; s.p += .02; s.w += .05; if (s.y > H + 6) { s.y = -6; s.x = Math.random() * W; }
+      const px = s.x + Math.sin(s.p) * 14;
+      if (art === 'weihnachten') { x.globalAlpha = .35 + s.r / 6; x.fillStyle = '#fff'; x.beginPath(); x.arc(px, s.y, s.r, 0, 7); x.fill(); }
+      else { x.globalAlpha = .7; x.save(); x.translate(px, s.y); x.rotate(s.w); x.fillStyle = s.f; x.fillRect(-s.r * 1.6, -s.r * .6, s.r * 3.2, s.r * 1.2); x.restore(); }
+    }
+    x.globalAlpha = 1;
+  }
+  requestAnimationFrame(bild);
+})();
+</script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
