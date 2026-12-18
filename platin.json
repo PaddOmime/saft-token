@@ -1,6 +1,6 @@
 {
-  "stand": "13.12.2026 10:39",
-  "anzahl": 11,
+  "stand": "18.12.2026 23:35",
+  "anzahl": 12,
   "runs": [
     {
       "nr": 1,
@@ -80,11 +80,18 @@
       "logo": "platin-logos/another-crab-s-treasure.png"
     },
     {
-      "nr": 0,
+      "nr": 12,
       "spiel": "The Legend of Zelda: Phantom Hourglass",
-      "status": "laeuft",
-      "fertigAm": "2026-12-11",
+      "status": "fertig",
+      "fertigAm": "2026-12-18",
       "logo": "platin-logos/the-legend-of-zelda-phantom-hourglass.png"
+    },
+    {
+      "nr": 0,
+      "spiel": "Mario & Luigi: Super Star Saga",
+      "status": "naechstes",
+      "fertigAm": "",
+      "logo": "platin-logos/mario-luigi-superstar-saga.png"
     }
   ],
   "staffeln": [
