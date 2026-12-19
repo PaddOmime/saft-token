@@ -149,7 +149,7 @@
   <div id="zoom"><div class="halter"></div><div class="tipp">Klicken oder Esc zum Schließen</div></div>
 </div>
 
-<script src="karten-daten.js"></script>
+<script>document.write('<script src="karten-daten.js?t=' + Date.now() + '"><\/script>');</script>
 <script>
 'use strict';
 // ---------- Karten-Events: Daten kommen aus karten-daten.js (events), sonst gelten die Standard-Zeiträume ----------
@@ -291,7 +291,7 @@ if (ADMIN) $('top').addEventListener('click', e => { const b = e.target.closest(
 $('name').addEventListener('change', () => zeigen($('name').value.trim()));
 $('name').addEventListener('keydown', e => { if (e.key === 'Enter') zeigen($('name').value.trim()); });
 if (ADMIN) $('alle').onclick = () => { $('name').value = ''; zeigen(''); };
-if (D.stand) $('stand').textContent = 'Stand: ' + new Date(D.stand).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) + ' · wird nach jedem Stream aktualisiert';
+if (D.stand) $('stand').textContent = 'Stand: ' + new Date(D.stand).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) + ' · aktualisiert sich automatisch';
 // ---- Karte groß ansehen ----
 document.addEventListener('click', e => {
   const k = e.target.closest('.gitter .k'); if (!k) return;
@@ -313,6 +313,19 @@ $('sort').value = sortArt; if (!$('sort').value) { sortArt = 'nr'; $('sort').val
 $('sort').addEventListener('change', () => { sortArt = $('sort').value; try { localStorage.setItem('kartenSort', sortArt); } catch (e) {} zeigen(letzterName); });
 const start = decodeURIComponent(location.hash.slice(1));
 $('name').value = start; zeigen(start);
+// ---- Automatisch aktuell bleiben: alle 90 s nachsehen, ob es neue Daten gibt; dann neu laden (Name + Scrollposition bleiben) ----
+try { const y = sessionStorage.getItem('kartenScroll'); if (y) { sessionStorage.removeItem('kartenScroll'); setTimeout(() => scrollTo(0, +y), 50); } } catch (e) {}
+setInterval(async () => {
+  if (document.hidden || $('zoom').classList.contains('an')) return;      // nicht stören, während eine Karte groß offen ist
+  try {
+    const t = await (await fetch('karten-daten.js?t=' + Date.now(), { cache: 'no-store' })).text();
+    const m = t.match(/"stand":"([^"]+)"/);
+    if (m && D.stand && m[1] !== D.stand) {
+      try { sessionStorage.setItem('kartenScroll', String(Math.round(scrollY))); } catch (e) {}
+      const n = $('name').value.trim(); location.replace(location.pathname + '?t=' + Date.now() + (n ? '#' + encodeURIComponent(n) : ''));
+    }
+  } catch (e) {}
+}, 90000);
 </script>
 </body>
 </html>
