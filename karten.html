@@ -88,6 +88,14 @@
   @keyframes rein { from { transform: rotateY(180deg) scale(.4); opacity: 0; } 60% { opacity: 1; } to { transform: rotateY(0) scale(1); } }
   #zoom .tipp { position: absolute; bottom: 24px; left: 0; right: 0; text-align: center; color: var(--muted); font-size: 14px; }
   @media (prefers-reduced-motion: reduce) { .k, .k.wackeln, #zoom .k { animation: none; transition: none; } #zoom .halter { transform: none !important; } }
+  /* Handy/Tablet: ohne 3D-Drehung und ohne Hintergrund-Unschärfe – Safari & Co. zeigen die gedrehte Karte sonst teils gar nicht an */
+  @media (hover: none), (max-width: 700px) {
+    #zoom { backdrop-filter: none; -webkit-backdrop-filter: none; perspective: none; background: rgba(5,8,18,.9); }
+    #zoom .halter { transform: none !important; transform-style: flat; }
+    #zoom .k { width: min(300px, 84vw); height: auto; min-height: min(420px, 118vw); animation: reinFlach .3s ease-out; }
+    #zoom .k::after { display: none; }
+  }
+  @keyframes reinFlach { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
   @media (max-width: 520px) { .gitter { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .k { height: 230px; } .bild { height: 96px; } }
   /* ---------- Karten-Events (Weihnachten, Neujahr …): Banner + Deko, nur im Event-Zeitraum ---------- */
   .event { display: none; position: relative; overflow: hidden; margin: 0 auto 22px; max-width: 760px; border-radius: 16px; padding: 14px 20px 14px 74px; text-align: left;
@@ -146,7 +154,7 @@
   <div id="gitter"><div class="leer">Lade Karten …</div></div>
   <div id="sonderBox" hidden><h2>💍 Sonderkarten</h2><div class="gitter" id="sonder"></div></div>
   <footer id="stand"></footer>
-  <div id="zoom"><div class="halter"></div><div class="tipp">Klicken oder Esc zum Schließen</div></div>
+  <div id="zoom"><div class="halter"></div><div class="tipp">Tippen, Klicken oder Esc zum Schließen</div></div>
 </div>
 
 <script>document.write('<script src="karten-daten.js?t=' + Date.now() + '"><\/script>');</script>
@@ -303,6 +311,7 @@ document.addEventListener('click', e => {
 $('zoom').addEventListener('click', () => $('zoom').classList.remove('an'));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('zoom').classList.remove('an'); });
 $('zoom').addEventListener('pointermove', e => {
+  if (e.pointerType && e.pointerType !== 'mouse') return;   // Neigen nur mit der Maus, nicht beim Tippen
   const h = $('zoom').querySelector('.halter'), k = h.firstElementChild; if (!k) return;
   const r = k.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
   h.style.setProperty('--ry', ((x - .5) * 24).toFixed(1) + 'deg'); h.style.setProperty('--rx', ((.5 - y) * 24).toFixed(1) + 'deg');
