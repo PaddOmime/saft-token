@@ -1,5 +1,5 @@
 {
-  "stand": "11.12.2026 16:40",
+  "stand": "20.12.2026 11:57",
   "wuensche": [
     {
       "nr": 1,
@@ -24,6 +24,15 @@
       "text": "Mod Gehalt Kappa",
       "von": "erd_luigi",
       "zeit": "2026-12-11",
+      "stimmen": 1,
+      "status": "offen",
+      "notiz": ""
+    },
+    {
+      "nr": 5,
+      "text": "einen Art ! daily womit man ein paar hüllen gratis bekommt",
+      "von": "Saft_Mikukeks_67",
+      "zeit": "2026-12-20",
       "stimmen": 1,
       "status": "offen",
       "notiz": ""
