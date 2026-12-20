@@ -14,13 +14,12 @@
   body {
     margin: 0; color: var(--text); font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
     background:
-      radial-gradient(circle at 15% 10%, rgba(255,54,0,.18), transparent 40%),
-      radial-gradient(circle at 85% 30%, rgba(0,229,255,.14), transparent 45%),
       radial-gradient(rgba(0,229,255,.18) 1px, transparent 1.5px) 0 0 / 28px 28px,
       var(--bg);
-    background-attachment: fixed;
   }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 32px 20px 60px; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(circle at 15% 10%, rgba(255,54,0,.18), transparent 40%), radial-gradient(circle at 85% 30%, rgba(0,229,255,.14), transparent 45%); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 32px 20px 60px; position: relative; z-index: 1; }
   header { text-align: center; margin-bottom: 22px; }
   header h1 { font-size: clamp(28px, 5vw, 44px); margin: 0 0 6px; letter-spacing: -0.5px; }
   header h1 span { color: var(--orange); } header h1 em { font-style: normal; color: var(--cyan); }
@@ -42,7 +41,7 @@
   .fortschritt { height: 10px; border-radius: 99px; background: var(--panel-2); overflow: hidden; margin: 0 auto 22px; max-width: 520px; }
   .fortschritt div { height: 100%; background: linear-gradient(90deg, var(--orange), var(--cyan)); width: 0; transition: width .4s; }
   .gitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 16px; }
-  .k { height: 252px; background: #12183a; border: 3px solid var(--f); border-radius: 13px; padding: 10px 10px 14px; display: flex; flex-direction: column; gap: 6px; position: relative; overflow: hidden; }
+  .k { height: 252px; background: #12183a; border: 3px solid var(--f); border-radius: 13px; padding: 10px 10px 14px; display: flex; flex-direction: column; gap: 6px; position: relative; overflow: hidden; cursor: pointer; transition: transform .15s; }
   .kopf { display: flex; justify-content: space-between; align-items: center; }
   .st { background: var(--f); color: #10142b; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 99px; }
   .nr { font-size: 11px; color: #9aa6d6; }
@@ -71,18 +70,37 @@
   .r1 .rang { background: linear-gradient(135deg,#e0a066,#8a4f22); }
   .r2 .rang { background: linear-gradient(135deg,#ffffff,#9aa7b6); }
   .r3 .rang { background: linear-gradient(135deg,#fff1b8,#e0a800); }
-  /* Shiny: Platzhalter-Chrom (gleiches Bild, Chromglanz + verschobene Farben) – umschaltbar */
+  /* Shiny: Platzhalter „Holo-Regenbogen“ (gleiches Bild, Regenbogenfolie + Glitzer) – umschaltbar */
   .shinyKnopf { position: absolute; top: 122px; right: 16px; z-index: 3; border: 0; border-radius: 99px; padding: 2px 8px; font-size: 12px; font-weight: 800; cursor: pointer;
-    background: linear-gradient(135deg,#fff,#b9c6ff,#ffd6f5); color: #1a1d33; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
-  .k.shiny .bild { background: linear-gradient(135deg,#d7dde8 0%,#8e9bb0 35%,#f5f7fb 50%,#7d889c 65%,#cfd6e2 100%); }
-  .k.shiny .bild img { filter: hue-rotate(150deg) saturate(1.4) contrast(1.08); }
-  .k.shiny::before { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; z-index: 1; mix-blend-mode: screen;
-    background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.55) 45%, rgba(180,220,255,.35) 50%, transparent 62%) 0 0 / 250% 100%; animation: chrom 3.2s linear infinite; }
+    background: linear-gradient(135deg,#ff6ec7,#ffd36b,#6bffb8,#6bd4ff,#b36bff); color: #1a1d33; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+  .k.shiny { border-color: transparent; background: linear-gradient(#12183a,#12183a) padding-box, linear-gradient(120deg,#ff6ec7,#ffd36b,#6bffb8,#6bd4ff,#b36bff,#ff6ec7) border-box; }
+  .k.shiny .bild { position: relative; overflow: hidden; background: radial-gradient(circle at 30% 20%,#2b3570,#141a3a); }
+  .k.shiny .bild img { position: relative; filter: hue-rotate(40deg) saturate(1.3); }
+  .k.shiny.eigen .bild img { filter: none; }   /* eigenes Shiny-Bild (Farbvariante) vorhanden */
+  .k.shiny .bild::after { content: ""; position: absolute; top: 0; bottom: 0; left: -100%; width: 300%; pointer-events: none; mix-blend-mode: color-dodge; opacity: .55; will-change: transform;
+    background: repeating-linear-gradient(115deg,#ff6ec7 0 4%,#ffd36b 8%,#6bffb8 12%,#6bd4ff 16%,#b36bff 20%,#ff6ec7 24%); animation: holo 6s linear infinite; }
+  .k.shiny.ruhe .bild::after, .k.shiny.ruhe::before { animation-play-state: paused; }
+  .k.shiny::before { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; z-index: 1;
+    background: radial-gradient(circle at 20% 15%,#fff 0 1.5px,transparent 2px), radial-gradient(circle at 75% 30%,#fff 0 1px,transparent 2px), radial-gradient(circle at 55% 70%,#fff 0 1.5px,transparent 2px), radial-gradient(circle at 85% 80%,#fff 0 1px,transparent 2px), radial-gradient(circle at 30% 85%,#fff 0 1px,transparent 2px);
+    animation: funkeln 2.4s ease-in-out infinite; }
   .k.shiny .n::after { content: " ✨"; }
-  @keyframes chrom { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+  .k .anzahl, .k .rang { z-index: 2; }
+  @keyframes holo { from { transform: translateX(0); } to { transform: translateX(33.333%); } }
+  @keyframes funkeln { 50% { opacity: .35; } }
   .regeln { max-width: 720px; margin: 0 auto 18px; background: var(--panel-2); border-radius: 12px; padding: 10px 16px; color: var(--muted); font-size: 14px; }
   .regeln summary { cursor: pointer; color: var(--text); font-weight: 700; }
   .regeln p { margin: 8px 0; }
+  .stat { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 10px 0; }
+  .stat div { background: var(--panel); border-radius: 10px; padding: 8px 10px; }
+  .stat b { display: block; font-size: 20px; color: var(--text); }
+  .stat small { color: var(--muted); }
+  .balken { display: block; max-width: 420px; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 4px; }
+  .balken i { display: block; height: 100%; background: var(--c, var(--cyan)); }
+  .selten { margin: 6px 0 0; padding-left: 18px; }
+  .sets { max-width: 900px; margin: 0 auto 16px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .sets span { background: var(--panel-2); border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; font-size: 13px; color: var(--muted); }
+  .sets span.voll { border-color: #ffd36b; color: #ffd36b; font-weight: 700; }
+  .sets span b { color: var(--text); }
   h2 { color: var(--cyan); font-size: 18px; margin: 28px 0 12px; }
   h2.saison { display: flex; align-items: baseline; gap: 12px; }
   h2.saison small { color: #9aa6d6; font-size: 13px; font-weight: 600; }
@@ -90,7 +108,6 @@
   .leer { padding: 24px; text-align: center; color: var(--muted); }
   footer { text-align: center; color: var(--muted); font-size: 14px; margin-top: 28px; }
   /* Klick auf eine Karte: groß ansehen (Umdrehen + Neigen mit der Maus), graue Karten wackeln nur */
-  .k { cursor: pointer; transition: transform .15s; }
   .k:hover { transform: translateY(-4px); }
   .k.wackeln { animation: wackeln .45s; }
   @keyframes wackeln { 0%,100% { transform: none; } 20% { transform: rotate(-4deg); } 40% { transform: rotate(4deg); } 60% { transform: rotate(-3deg); } 80% { transform: rotate(2deg); } }
@@ -108,7 +125,7 @@
     linear-gradient(115deg, transparent 30%, rgba(255,0,200,.18) 42%, rgba(0,229,255,.18) 50%, rgba(255,235,59,.18) 58%, transparent 70%); background-size: 100% 100%, 250% 250%; background-position: 0 0, var(--gx, 50%) var(--gy, 50%); }
   @keyframes rein { from { transform: rotateY(180deg) scale(.4); opacity: 0; } 60% { opacity: 1; } to { transform: rotateY(0) scale(1); } }
   #zoom .tipp { position: absolute; bottom: 24px; left: 0; right: 0; text-align: center; color: var(--muted); font-size: 14px; }
-  @media (prefers-reduced-motion: reduce) { .k.shiny::before { animation: none; } .k, .k.wackeln, #zoom .k { animation: none; transition: none; } #zoom .halter { transform: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .k.shiny::before, .k.shiny .bild::after { animation: none; } .k, .k.wackeln, #zoom .k { animation: none; transition: none; } #zoom .halter { transform: none !important; } }
   /* Handy/Tablet: ohne 3D-Drehung und ohne Hintergrund-Unschärfe – Safari & Co. zeigen die gedrehte Karte sonst teils gar nicht an */
   @media (hover: none), (max-width: 700px) {
     #zoom { backdrop-filter: none; -webkit-backdrop-filter: none; perspective: none; background: rgba(5,8,18,.9); }
@@ -132,7 +149,6 @@
   .event.weihnachten::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px;
     background: radial-gradient(circle at 10px 4px, #ff4b4b 3px, transparent 4px) 0 0 / 40px 8px, radial-gradient(circle at 30px 4px, #ffd36b 3px, transparent 4px) 0 0 / 40px 8px; }
   #deko { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
-  .wrap { position: relative; z-index: 1; }
   body.ev-weihnachten header h1 span::before { content: "🎅"; font-size: .6em; vertical-align: super; margin-right: -.15em; }
   body.ev-weihnachten .k:not(.fehlt) .str { background: repeating-linear-gradient(90deg,#e3172f 0 10px,#fff 0 20px); }
   @media (prefers-reduced-motion: reduce) { #deko { display: none; } }
@@ -171,6 +187,8 @@
   <div class="event" id="event"><span class="em" id="evEm"></span><b id="evName"></b><span id="evText"></span><small id="evEnde"></small></div>
   <div class="top" id="top"></div>
   <p class="info" id="info"></p>
+  <div class="sets" id="sets" hidden></div>
+  <details class="regeln" id="statistik"><summary>📊 Statistik – wie selten ist was?</summary><div id="statistikText"></div></details>
   <details class="regeln" id="regeln"><summary>ℹ️ Entwickeln &amp; Shiny – so funktioniert's</summary><div id="regelnText"></div></details>
   <div class="fortschritt" id="fortschrittBox" hidden><div id="fortschritt"></div></div>
   <div id="gitter"><div class="leer">Lade Karten …</div></div>
@@ -210,8 +228,9 @@
   const groesse = () => { W = c.width = innerWidth; H = c.height = innerHeight; }; groesse(); addEventListener('resize', groesse);
   const N = Math.min(90, Math.round(innerWidth / 16)), farben = ['#ffd54a', '#ff6ad5', '#3ee0ff', '#5bff9a', '#ffffff'];
   const teile = Array.from({ length: N }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1 + Math.random() * 2.6, v: .3 + Math.random() * .8, p: Math.random() * 6.3, f: farben[Math.floor(Math.random() * 5)], w: Math.random() * 6.3 }));
-  let zuletzt = 0;
+  let zuletzt = 0; const ende = performance.now() + (matchMedia('(hover:none)').matches ? 12000 : 25000);   // nach kurzer Zeit anhalten (spart Akku/Leistung)
   function bild(t) {
+    if (t > ende) { x.clearRect(0, 0, W, H); return; }
     requestAnimationFrame(bild); if (t - zuletzt < 33) return; zuletzt = t;   // ~30 fps reicht
     x.clearRect(0, 0, W, H);
     for (const s of teile) {
@@ -240,7 +259,7 @@ const sammler = (D.sammler || []).map(s => ({ ...s, anzahl: karten.filter(k => (
 sammler.sort((a, b) => b.anzahl - a.anzahl || String(a.name).localeCompare(String(b.name), 'de'));
 const wieViele = {}; for (const s of sammler) for (const [k, n] of Object.entries(s.karten || {})) if (n > 0) wieViele[k] = (wieViele[k] || 0) + 1;
 
-const R = Object.assign({ entwickeln: [5, 2, 2], shinyChance: 1000 }, D.regeln || {});
+const R = Object.assign({ entwickeln: [5, 2, 2], shinyChance: 1000, setBonus: 500 }, D.regeln || {});
 const RANG = ['', '🥉 Bronze', '🥈 Silber', '🥇 Gold'];
 let shinyAus = {}; try { shinyAus = JSON.parse(localStorage.getItem('kartenShinyAus') || '{}'); } catch (e) {}
 let aktSammler = null;
@@ -261,13 +280,13 @@ function karteHtml(k, besitz, modus, sonder) {
   const fuss = modus === 'person' ? (fehlt ? '<span>noch nicht gefangen</span><b>?</b>' : `<span>${ev.text ? esc(ev.text) : 'gefangen'}</span><b>${besitz}×</b>`)
     : modus === 'grau' ? `<span>Fangchance</span><b>${CHANCE[k.stufe] || ''}</b>`
     : fehlt ? '<span>noch unentdeckt</span><b>?</b>'
-    : `<span>${besitz} ${besitz === 1 ? 'Sammler' : 'Sammler'}</span><b>${CHANCE[k.stufe] || ''}</b>`;
-  return `<div class="k${fehlt ? ' fehlt' : ''}${glanz}${sonder ? ' sonder' : ''}${ev.h ? ' r' + ev.h : ''}${shinyAn ? ' shiny' : ''}" style="--f:${f}" data-schl="${esc(schl)}">
+    : `<span>${besitz} Sammler</span><b>${CHANCE[k.stufe] || ''}</b>`;
+  return `<div class="k${fehlt ? ' fehlt' : ''}${glanz}${sonder ? ' sonder' : ''}${ev.h ? ' r' + ev.h : ''}${shinyAn ? ' shiny' : ''}${k.bildShiny ? ' eigen' : ''}" style="--f:${f}" data-schl="${esc(schl)}">
     ${ev.h ? `<span class="rang">${RANG[ev.h]}</span>` : ''}
     ${ev.shiny ? `<button class="shinyKnopf" title="Shiny-Ansicht umschalten">${shinyAn ? '✨ Shiny' : '✨ Normal'}</button>` : ''}
     <div class="kopf"><span class="st">${esc(k.stufe)}</span><span class="nr">${sonder ? '💍' : 'S' + (k.saison || 1) + ' · #' + String(k.nr).padStart(3, '0')}</span></div>
     ${besitz > 1 && modus === 'person' ? `<span class="anzahl">×${besitz}</span>` : ''}
-    <div class="bild"><img src="${esc(k.bild)}" alt="" loading="lazy"></div>
+    <div class="bild"><img src="${esc(shinyAn && k.bildShiny ? k.bildShiny : k.bild)}" data-normal="${esc(k.bild)}" data-shiny="${esc(k.bildShiny || '')}" alt="" loading="lazy"></div>
     <div><div class="n">${fehlt ? '???' : esc(k.name)}</div><div class="s">${esc(k.spiel)}</div></div>
     <div class="fu">${fuss}</div><div class="str"></div></div>`;
 }
@@ -312,10 +331,15 @@ function zeigen(name) {
   if (s) {
     const b = s.karten || {};
     $('gitter').innerHTML = saisons(k => karteHtml(k, b[String(k.nr)] || 0, 'person'), k => b[String(k.nr)] > 0, 'gefangen');
-    const platz = sammler.indexOf(s) + 1, dubl = karten.reduce((n, k) => { const e3 = entw(s, String(k.nr)); return n + (b[String(k.nr)] > 0 ? Math.max(0, e3.frei - (e3.h ? 0 : 1)) : 0); }, 0);
-    const zr = [0, 0, 0, 0]; let zsh = 0; for (const k of karten) { const e2 = entw(s, String(k.nr)); if (b[String(k.nr)] > 0) { zr[e2.h]++; if (e2.shiny) zsh++; } }
+    const platz = sammler.indexOf(s) + 1, zr = [0, 0, 0, 0]; let dubl = 0, zsh = 0;   // Dubletten, Stufen und Shinys in einem Durchlauf
+    for (const k of karten) { if (!(b[String(k.nr)] > 0)) continue; const e = entw(s, String(k.nr)); dubl += Math.max(0, e.frei - (e.h ? 0 : 1)); zr[e.h]++; if (e.shiny) zsh++; }
     const stufenTxt = [zr[3] ? '🥇 ' + zr[3] : '', zr[2] ? '🥈 ' + zr[2] : '', zr[1] ? '🥉 ' + zr[1] : '', zsh ? '✨ ' + zsh + ' Shiny' : ''].filter(Boolean).join(' · ');
     $('info').innerHTML = `<b>${esc(s.name)}</b> hat <b>${s.anzahl} von ${karten.length}</b> Karten` + (dubl ? ` · ${dubl} Dubletten` : '') + (stufenTxt ? ' · ' + stufenTxt : '') + ` · Platz ${platz} von ${sammler.length} Sammlern`;
+    // Sammel-Sets: Fortschritt je Spiel
+    { const sp = {}; for (const k of karten) { const x = sp[k.spiel] = sp[k.spiel] || [0, 0]; x[1]++; if (b[String(k.nr)] > 0) x[0]++; }
+      const l = Object.entries(sp).filter(([, x]) => x[1] >= 2).sort((a, c) => (c[1][0] / c[1][1]) - (a[1][0] / a[1][1]) || a[0].localeCompare(c[0]));
+      $('sets').innerHTML = '<span>🏅 Sammel-Sets' + (R.setBonus ? ' (je +' + R.setBonus + ' 🧃)' : '') + ':</span>' + l.map(([n, x]) => `<span class="${x[0] === x[1] ? 'voll' : ''}">${x[0] === x[1] ? '✓ ' : ''}${esc(n)} <b>${x[0]}/${x[1]}</b></span>`).join('');
+      $('sets').hidden = !l.length; }
     $('fortschrittBox').hidden = false; $('fortschritt').style.width = (karten.length ? s.anzahl / karten.length * 100 : 0) + '%';
     const so = (D.sonder || []).filter(x => b[x.schl] > 0);
     $('sonderBox').hidden = !so.length; $('sonder').innerHTML = so.map(x => karteHtml(x, b[x.schl], 'person', true)).join('');
@@ -323,9 +347,10 @@ function zeigen(name) {
   } else if (!ADMIN) {
     $('gitter').innerHTML = saisons(k => karteHtml(k, 0, 'grau'));
     if (!name) $('info').innerHTML = `<b>${karten.length}</b> Karten warten darauf, gefangen zu werden – tipp oben deinen <b>Twitch- oder YouTube-Namen</b> ein, um deine Sammlung zu sehen. 🎴`;
-    $('fortschrittBox').hidden = true; $('sonderBox').hidden = true;
+    $('fortschrittBox').hidden = true; $('sonderBox').hidden = true; $('sets').hidden = true;
     if (!name && location.hash) history.replaceState(null, '', location.pathname);
   } else {
+    $('sets').hidden = true;
     $('gitter').innerHTML = saisons(k => karteHtml(k, wieViele[String(k.nr)] || 0, 'alle'), k => wieViele[String(k.nr)] > 0, 'entdeckt');
     const entdeckt = karten.filter(k => wieViele[String(k.nr)] > 0).length;
     if (!name) $('info').innerHTML = `<b>${entdeckt} von ${karten.length}</b> Karten wurden schon entdeckt · <b>${sammler.length}</b> Sammler – tipp oben deinen Namen ein, um deine Sammlung zu sehen.`;
@@ -335,15 +360,38 @@ function zeigen(name) {
 }
 
 if (!ADMIN) { $('top').remove(); $('alle').textContent = 'Zeigen'; $('alle').onclick = () => zeigen($('name').value.trim()); }
-else $('namen').innerHTML = sammler.map(s => `<option value="${esc(s.name)}">`).join('');
-if (ADMIN) $('top').innerHTML = sammler.slice(0, 10).map((s, i) => `<button data-n="${esc(s.name)}">${i + 1}. ${esc(s.name)} <b>${s.anzahl}</b></button>`).join('');
-if (ADMIN) $('top').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('name').value = b.dataset.n; zeigen(b.dataset.n); } });
+else {
+  $('namen').innerHTML = sammler.map(s => `<option value="${esc(s.name)}">`).join('');
+  $('top').innerHTML = sammler.slice(0, 10).map((s, i) => `<button data-n="${esc(s.name)}">${i + 1}. ${esc(s.name)} <b>${s.anzahl}</b></button>`).join('');
+  $('top').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('name').value = b.dataset.n; zeigen(b.dataset.n); } });
+  $('alle').onclick = () => { $('name').value = ''; zeigen(''); };
+}
 $('name').addEventListener('change', () => zeigen($('name').value.trim()));
 $('name').addEventListener('keydown', e => { if (e.key === 'Enter') zeigen($('name').value.trim()); });
-if (ADMIN) $('alle').onclick = () => { $('name').value = ''; zeigen(''); };
 if (D.stand) $('stand').textContent = 'Stand: ' + new Date(D.stand).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) + ' · aktualisiert sich automatisch';
+// ---- Statistik (für alle sichtbar, ohne Namen) ----
+{
+  const n = sammler.length, gesamt = sammler.reduce((a, x) => a + Object.values(x.karten || {}).reduce((b, v) => b + (v > 0 ? v : 0), 0), 0);
+  const entdeckt = karten.filter(k => wieViele[String(k.nr)] > 0), nie = karten.length - entdeckt.length;
+  let shinys = 0, entw = 0; for (const x of sammler) { for (const v of Object.values(x.shiny || {})) shinys += v > 0 ? v : 0; for (const r of Object.values(x.entw || {})) entw += (r[0] || 0) + (r[1] || 0) + (r[2] || 0); }
+  const proStufe = STUFEN.map(st => { const ks = karten.filter(k => k.stufe === st); return { st, ges: ks.length, da: ks.filter(k => wieViele[String(k.nr)] > 0).length }; }).filter(x => x.ges);
+  const selten = entdeckt.slice().sort((a, b) => wieViele[String(a.nr)] - wieViele[String(b.nr)] || STUFEN.indexOf(b.stufe) - STUFEN.indexOf(a.stufe)).slice(0, 5);
+  $('statistikText').innerHTML = `<div class="stat">
+      <div><b>${n}</b><small>Sammler</small></div>
+      <div><b>${gesamt}</b><small>Karten gefangen</small></div>
+      <div><b>${entdeckt.length} / ${karten.length}</b><small>Karten entdeckt</small></div>
+      <div><b>${nie}</b><small>noch nie gefangen</small></div>
+      <div><b>${shinys}</b><small>✨ Shinys</small></div>
+      <div><b>${entw}</b><small>entwickelte Karten</small></div></div>
+    <p><b>Entdeckt nach Seltenheit</b></p>
+    ${proStufe.map(x => `<p style="margin:6px 0">${esc(x.st)}: ${x.da} / ${x.ges}<span class="balken"><i style="width:${x.ges ? x.da / x.ges * 100 : 0}%;--c:${FARBE[x.st]}"></i></span></p>`).join('')}
+    ${selten.length ? `<p><b>Die seltensten bisher gefangenen Karten</b> (so wenige Sammler haben sie)</p><ol class="selten">${selten.map(k => `<li>${esc(k.name)} (#${String(k.nr).padStart(3, '0')}, ${esc(k.stufe)}) – ${wieViele[String(k.nr)]} Sammler</li>`).join('')}</ol>` : ''}`;
+}
 $('regelnText').innerHTML = `<p><b>Entwickeln:</b> ${R.entwickeln[0]} gleiche Karten werden zu einer <b>🥉 Bronze</b>-Karte, ${R.entwickeln[1]} Bronze zu <b>🥈 Silber</b>, ${R.entwickeln[2]} Silber zu <b>🥇 Gold</b>. Die eingesetzten Exemplare werden dabei verbraucht – die Karte bleibt natürlich in deiner Sammlung. Entwickelt wird im Chat: <b>!entwickeln &lt;Nummer&gt;</b> oder <b>!entwickeln alle</b>.</p>
 <p><b>Shiny:</b> Jeder Fang hat eine Chance von <b>1 zu ${R.shinyChance}</b>, eine schimmernde Shiny-Version zu sein. Sie zählt auch als normales Exemplar. Ist eine Karte bei dir shiny, kannst du mit dem ✨-Knopf auf der Karte zwischen Shiny und Normal umschalten – egal auf welcher Stufe.</p>`;
+// Shiny-Animationen nur für sichtbare Karten laufen lassen
+const shinyBeob = 'IntersectionObserver' in window ? new IntersectionObserver(es => { for (const e of es) e.target.classList.toggle('ruhe', !e.isIntersecting); }) : null;
+if (shinyBeob) new MutationObserver(() => { for (const k of document.querySelectorAll('.k.shiny:not([data-beob])')) { k.dataset.beob = '1'; shinyBeob.observe(k); } }).observe(document.body, { childList: true, subtree: true });
 document.addEventListener('click', e => {
   const kn = e.target.closest('.shinyKnopf'); if (!kn) return;
   e.stopPropagation(); e.preventDefault();
@@ -351,6 +399,7 @@ document.addEventListener('click', e => {
   try { localStorage.setItem('kartenShinyAus', JSON.stringify(shinyAus)); } catch (err) {}
   for (const k of document.querySelectorAll('.k[data-schl="' + CSS.escape(schl) + '"]')) {
     const an = !shinyAus[schl]; k.classList.toggle('shiny', an); const b = k.querySelector('.shinyKnopf'); if (b) b.textContent = an ? '✨ Shiny' : '✨ Normal';
+    const im = k.querySelector('.bild img'); if (im && im.dataset.shiny) im.src = an ? im.dataset.shiny : im.dataset.normal;
   }
 }, true);
 // ---- Karte groß ansehen ----
@@ -380,7 +429,7 @@ try { const y = sessionStorage.getItem('kartenScroll'); if (y) { sessionStorage.
 setInterval(async () => {
   if (document.hidden || $('zoom').classList.contains('an')) return;      // nicht stören, während eine Karte groß offen ist
   try {
-    const t = await (await fetch('karten-daten.js?t=' + Date.now(), { cache: 'no-store' })).text();
+    const t = await (await fetch('karten-daten.js?t=' + Date.now(), { cache: 'no-cache' })).text();
     const m = t.match(/"stand":"([^"]+)"/);
     if (m && D.stand && m[1] !== D.stand) {
       try { sessionStorage.setItem('kartenScroll', String(Math.round(scrollY))); } catch (e) {}
