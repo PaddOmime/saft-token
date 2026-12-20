@@ -63,6 +63,26 @@
   .k.sonder { background: #2a1530; border-color: #ff7eb6; box-shadow: 0 0 0 3px #ffd36b, 0 0 18px rgba(255,126,182,.5); }
   .k.sonder .n { color: #ffd36b; }
   .k.sonder .str { background: linear-gradient(90deg,#ff7eb6 0 50%,#ffd36b 0); }
+  /* Entwicklungs-Stufen: Rahmen um die Karte (die Seltenheits-Farbe bleibt innen) */
+  .k.r1 { box-shadow: 0 0 0 3px #b8733a, 0 0 0 5px #5a3418; }
+  .k.r2 { box-shadow: 0 0 0 3px #d9e1ea, 0 0 0 5px #6f7c8c, 0 0 14px rgba(217,225,234,.35); }
+  .k.r3 { box-shadow: 0 0 0 3px #ffd36b, 0 0 0 5px #a86b00, 0 0 20px rgba(255,211,107,.55); }
+  .rang { position: absolute; top: 34px; left: 14px; font-size: 11px; font-weight: 800; border-radius: 99px; padding: 1px 8px; color: #1a1206; box-shadow: 0 2px 8px rgba(0,0,0,.5); z-index: 2; }
+  .r1 .rang { background: linear-gradient(135deg,#e0a066,#8a4f22); }
+  .r2 .rang { background: linear-gradient(135deg,#ffffff,#9aa7b6); }
+  .r3 .rang { background: linear-gradient(135deg,#fff1b8,#e0a800); }
+  /* Shiny: Platzhalter-Chrom (gleiches Bild, Chromglanz + verschobene Farben) – umschaltbar */
+  .shinyKnopf { position: absolute; top: 122px; right: 16px; z-index: 3; border: 0; border-radius: 99px; padding: 2px 8px; font-size: 12px; font-weight: 800; cursor: pointer;
+    background: linear-gradient(135deg,#fff,#b9c6ff,#ffd6f5); color: #1a1d33; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+  .k.shiny .bild { background: linear-gradient(135deg,#d7dde8 0%,#8e9bb0 35%,#f5f7fb 50%,#7d889c 65%,#cfd6e2 100%); }
+  .k.shiny .bild img { filter: hue-rotate(150deg) saturate(1.4) contrast(1.08); }
+  .k.shiny::before { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; z-index: 1; mix-blend-mode: screen;
+    background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.55) 45%, rgba(180,220,255,.35) 50%, transparent 62%) 0 0 / 250% 100%; animation: chrom 3.2s linear infinite; }
+  .k.shiny .n::after { content: " ✨"; }
+  @keyframes chrom { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+  .regeln { max-width: 720px; margin: 0 auto 18px; background: var(--panel-2); border-radius: 12px; padding: 10px 16px; color: var(--muted); font-size: 14px; }
+  .regeln summary { cursor: pointer; color: var(--text); font-weight: 700; }
+  .regeln p { margin: 8px 0; }
   h2 { color: var(--cyan); font-size: 18px; margin: 28px 0 12px; }
   h2.saison { display: flex; align-items: baseline; gap: 12px; }
   h2.saison small { color: #9aa6d6; font-size: 13px; font-weight: 600; }
@@ -81,13 +101,14 @@
   #zoom .k:hover { transform: none; }
   #zoom .k .bild { height: 190px; } #zoom .k .n { font-size: 24px; } #zoom .k .s { font-size: 13px; } #zoom .k .st, #zoom .k .nr { font-size: 13px; } #zoom .k .fu { font-size: 14px; } #zoom .k .fu b { font-size: 16px; }
   #zoom .k .anzahl { top: 48px; font-size: 16px; }
+  #zoom .k .shinyKnopf { top: 214px; right: 22px; font-size: 15px; padding: 4px 12px; } #zoom .k .rang { top: 48px; left: 20px; font-size: 14px; }
   #zoom .k::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
     background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgba(255,255,255,.28), transparent 45%); mix-blend-mode: screen; }
   #zoom .k.glanz::after, #zoom .k.sonder::after { background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgba(255,255,255,.35), transparent 40%),
     linear-gradient(115deg, transparent 30%, rgba(255,0,200,.18) 42%, rgba(0,229,255,.18) 50%, rgba(255,235,59,.18) 58%, transparent 70%); background-size: 100% 100%, 250% 250%; background-position: 0 0, var(--gx, 50%) var(--gy, 50%); }
   @keyframes rein { from { transform: rotateY(180deg) scale(.4); opacity: 0; } 60% { opacity: 1; } to { transform: rotateY(0) scale(1); } }
   #zoom .tipp { position: absolute; bottom: 24px; left: 0; right: 0; text-align: center; color: var(--muted); font-size: 14px; }
-  @media (prefers-reduced-motion: reduce) { .k, .k.wackeln, #zoom .k { animation: none; transition: none; } #zoom .halter { transform: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .k.shiny::before { animation: none; } .k, .k.wackeln, #zoom .k { animation: none; transition: none; } #zoom .halter { transform: none !important; } }
   /* Handy/Tablet: ohne 3D-Drehung und ohne Hintergrund-Unschärfe – Safari & Co. zeigen die gedrehte Karte sonst teils gar nicht an */
   @media (hover: none), (max-width: 700px) {
     #zoom { backdrop-filter: none; -webkit-backdrop-filter: none; perspective: none; background: rgba(5,8,18,.9); }
@@ -150,6 +171,7 @@
   <div class="event" id="event"><span class="em" id="evEm"></span><b id="evName"></b><span id="evText"></span><small id="evEnde"></small></div>
   <div class="top" id="top"></div>
   <p class="info" id="info"></p>
+  <details class="regeln" id="regeln"><summary>ℹ️ Entwickeln &amp; Shiny – so funktioniert's</summary><div id="regelnText"></div></details>
   <div class="fortschritt" id="fortschrittBox" hidden><div id="fortschritt"></div></div>
   <div id="gitter"><div class="leer">Lade Karten …</div></div>
   <div id="sonderBox" hidden><h2>💍 Sonderkarten</h2><div class="gitter" id="sonder"></div></div>
@@ -218,14 +240,31 @@ const sammler = (D.sammler || []).map(s => ({ ...s, anzahl: karten.filter(k => (
 sammler.sort((a, b) => b.anzahl - a.anzahl || String(a.name).localeCompare(String(b.name), 'de'));
 const wieViele = {}; for (const s of sammler) for (const [k, n] of Object.entries(s.karten || {})) if (n > 0) wieViele[k] = (wieViele[k] || 0) + 1;
 
+const R = Object.assign({ entwickeln: [5, 2, 2], shinyChance: 1000 }, D.regeln || {});
+const RANG = ['', '🥉 Bronze', '🥈 Silber', '🥇 Gold'];
+let shinyAus = {}; try { shinyAus = JSON.parse(localStorage.getItem('kartenShinyAus') || '{}'); } catch (e) {}
+let aktSammler = null;
+// Entwicklung einer Karte für die angezeigte Person: höchste Stufe, freie Normale, nächster Schritt
+function entw(s, schl) {
+  if (!s) return { h: 0, frei: 0, text: '', shiny: false };
+  const r = ((s.entw || {})[schl] || [0, 0, 0]).map(Number), ges = (s.karten || {})[schl] || 0, frei = Math.max(0, ges - ((s.verbraucht || {})[schl] || 0));
+  const [nB, nS, nG] = R.entwickeln, h = r[2] ? 3 : r[1] ? 2 : r[0] ? 1 : 0;
+  const bereit = frei >= nB || r[0] >= nS || r[1] >= nG;
+  const text = bereit ? '✨ bereit: !entwickeln ' + schl : h === 3 && !r[0] && !r[1] ? '🥇 Gold' : h === 0 ? frei + '/' + nB + ' bis Bronze' : h === 1 ? r[0] + '/' + nS + ' Bronze bis Silber' : r[1] + '/' + nG + ' Silber bis Gold';
+  return { h, frei, text, shiny: ((s.shiny || {})[schl] || 0) > 0 };
+}
 function karteHtml(k, besitz, modus, sonder) {
+  const schl = sonder ? k.schl : String(k.nr), ev = modus === 'person' && besitz && !sonder ? entw(aktSammler, schl) : { h: 0, text: '', shiny: false };
+  const shinyAn = ev.shiny && !shinyAus[schl];
   const f = FARBE[k.stufe] || '#b3bdd9', fehlt = modus === 'grau' || ((modus === 'person' || modus === 'alle') && !besitz);
   const glanz = !fehlt && (k.stufe === 'Legendär' || k.stufe === 'Einzigartig') ? ' glanz' : '';
-  const fuss = modus === 'person' ? (fehlt ? '<span>noch nicht gefangen</span><b>?</b>' : `<span>gefangen</span><b>${besitz}×</b>`)
+  const fuss = modus === 'person' ? (fehlt ? '<span>noch nicht gefangen</span><b>?</b>' : `<span>${ev.text ? esc(ev.text) : 'gefangen'}</span><b>${besitz}×</b>`)
     : modus === 'grau' ? `<span>Fangchance</span><b>${CHANCE[k.stufe] || ''}</b>`
     : fehlt ? '<span>noch unentdeckt</span><b>?</b>'
     : `<span>${besitz} ${besitz === 1 ? 'Sammler' : 'Sammler'}</span><b>${CHANCE[k.stufe] || ''}</b>`;
-  return `<div class="k${fehlt ? ' fehlt' : ''}${glanz}${sonder ? ' sonder' : ''}" style="--f:${f}">
+  return `<div class="k${fehlt ? ' fehlt' : ''}${glanz}${sonder ? ' sonder' : ''}${ev.h ? ' r' + ev.h : ''}${shinyAn ? ' shiny' : ''}" style="--f:${f}" data-schl="${esc(schl)}">
+    ${ev.h ? `<span class="rang">${RANG[ev.h]}</span>` : ''}
+    ${ev.shiny ? `<button class="shinyKnopf" title="Shiny-Ansicht umschalten">${shinyAn ? '✨ Shiny' : '✨ Normal'}</button>` : ''}
     <div class="kopf"><span class="st">${esc(k.stufe)}</span><span class="nr">${sonder ? '💍' : 'S' + (k.saison || 1) + ' · #' + String(k.nr).padStart(3, '0')}</span></div>
     ${besitz > 1 && modus === 'person' ? `<span class="anzahl">×${besitz}</span>` : ''}
     <div class="bild"><img src="${esc(k.bild)}" alt="" loading="lazy"></div>
@@ -262,6 +301,7 @@ function saisons(html, zaehl, text) {
 
 function zeigen(name) {
   const s = name ? sammler.find(x => String(x.name).toLowerCase() === name.toLowerCase()) : null;
+  aktSammler = s;
   besitzVon = s ? (s.karten || {}) : null;
   // „Gefangen zuerst“ / „Meiste Exemplare“ nur in der eigenen Sammlung (Admin-Gesamtansicht: nach Sammlern)
   for (const o of document.querySelectorAll('#sort .nurPerson')) o.hidden = !s && !ADMIN;
@@ -272,8 +312,10 @@ function zeigen(name) {
   if (s) {
     const b = s.karten || {};
     $('gitter').innerHTML = saisons(k => karteHtml(k, b[String(k.nr)] || 0, 'person'), k => b[String(k.nr)] > 0, 'gefangen');
-    const platz = sammler.indexOf(s) + 1, dubl = karten.reduce((n, k) => n + Math.max(0, (b[String(k.nr)] || 0) - 1), 0);
-    $('info').innerHTML = `<b>${esc(s.name)}</b> hat <b>${s.anzahl} von ${karten.length}</b> Karten` + (dubl ? ` · ${dubl} Dubletten` : '') + ` · Platz ${platz} von ${sammler.length} Sammlern`;
+    const platz = sammler.indexOf(s) + 1, dubl = karten.reduce((n, k) => { const e3 = entw(s, String(k.nr)); return n + (b[String(k.nr)] > 0 ? Math.max(0, e3.frei - (e3.h ? 0 : 1)) : 0); }, 0);
+    const zr = [0, 0, 0, 0]; let zsh = 0; for (const k of karten) { const e2 = entw(s, String(k.nr)); if (b[String(k.nr)] > 0) { zr[e2.h]++; if (e2.shiny) zsh++; } }
+    const stufenTxt = [zr[3] ? '🥇 ' + zr[3] : '', zr[2] ? '🥈 ' + zr[2] : '', zr[1] ? '🥉 ' + zr[1] : '', zsh ? '✨ ' + zsh + ' Shiny' : ''].filter(Boolean).join(' · ');
+    $('info').innerHTML = `<b>${esc(s.name)}</b> hat <b>${s.anzahl} von ${karten.length}</b> Karten` + (dubl ? ` · ${dubl} Dubletten` : '') + (stufenTxt ? ' · ' + stufenTxt : '') + ` · Platz ${platz} von ${sammler.length} Sammlern`;
     $('fortschrittBox').hidden = false; $('fortschritt').style.width = (karten.length ? s.anzahl / karten.length * 100 : 0) + '%';
     const so = (D.sonder || []).filter(x => b[x.schl] > 0);
     $('sonderBox').hidden = !so.length; $('sonder').innerHTML = so.map(x => karteHtml(x, b[x.schl], 'person', true)).join('');
@@ -300,6 +342,17 @@ $('name').addEventListener('change', () => zeigen($('name').value.trim()));
 $('name').addEventListener('keydown', e => { if (e.key === 'Enter') zeigen($('name').value.trim()); });
 if (ADMIN) $('alle').onclick = () => { $('name').value = ''; zeigen(''); };
 if (D.stand) $('stand').textContent = 'Stand: ' + new Date(D.stand).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) + ' · aktualisiert sich automatisch';
+$('regelnText').innerHTML = `<p><b>Entwickeln:</b> ${R.entwickeln[0]} gleiche Karten werden zu einer <b>🥉 Bronze</b>-Karte, ${R.entwickeln[1]} Bronze zu <b>🥈 Silber</b>, ${R.entwickeln[2]} Silber zu <b>🥇 Gold</b>. Die eingesetzten Exemplare werden dabei verbraucht – die Karte bleibt natürlich in deiner Sammlung. Entwickelt wird im Chat: <b>!entwickeln &lt;Nummer&gt;</b> oder <b>!entwickeln alle</b>.</p>
+<p><b>Shiny:</b> Jeder Fang hat eine Chance von <b>1 zu ${R.shinyChance}</b>, eine schimmernde Shiny-Version zu sein. Sie zählt auch als normales Exemplar. Ist eine Karte bei dir shiny, kannst du mit dem ✨-Knopf auf der Karte zwischen Shiny und Normal umschalten – egal auf welcher Stufe.</p>`;
+document.addEventListener('click', e => {
+  const kn = e.target.closest('.shinyKnopf'); if (!kn) return;
+  e.stopPropagation(); e.preventDefault();
+  const schl = kn.closest('.k').dataset.schl; shinyAus[schl] = !shinyAus[schl]; if (!shinyAus[schl]) delete shinyAus[schl];
+  try { localStorage.setItem('kartenShinyAus', JSON.stringify(shinyAus)); } catch (err) {}
+  for (const k of document.querySelectorAll('.k[data-schl="' + CSS.escape(schl) + '"]')) {
+    const an = !shinyAus[schl]; k.classList.toggle('shiny', an); const b = k.querySelector('.shinyKnopf'); if (b) b.textContent = an ? '✨ Shiny' : '✨ Normal';
+  }
+}, true);
 // ---- Karte groß ansehen ----
 document.addEventListener('click', e => {
   const k = e.target.closest('.gitter .k'); if (!k) return;
