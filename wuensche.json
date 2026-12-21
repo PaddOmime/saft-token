@@ -1,5 +1,5 @@
 {
-  "stand": "20.12.2026 15:26",
+  "stand": "21.12.2026 07:48",
   "wuensche": [
     {
       "nr": 3,
@@ -16,7 +16,7 @@
       "von": "Saft_Mikukeks_67",
       "zeit": "2026-12-20",
       "stimmen": 1,
-      "status": "offen",
+      "status": "erledigt",
       "notiz": ""
     },
     {
@@ -25,7 +25,7 @@
       "von": "Saft_Mikukeks_67",
       "zeit": "2026-12-20",
       "stimmen": 1,
-      "status": "offen",
+      "status": "erledigt",
       "notiz": ""
     }
   ]
