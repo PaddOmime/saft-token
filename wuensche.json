@@ -1,5 +1,5 @@
 {
-  "stand": "21.12.2026 07:48",
+  "stand": "22.12.2026 09:42",
   "wuensche": [
     {
       "nr": 3,
@@ -26,6 +26,15 @@
       "zeit": "2026-12-20",
       "stimmen": 1,
       "status": "erledigt",
+      "notiz": ""
+    },
+    {
+      "nr": 7,
+      "text": "! tauschen, um doppelte karten mit einer kleinen Gebühr tauschen können (natürli",
+      "von": "Saft_Mikukeks_67",
+      "zeit": "2026-12-22",
+      "stimmen": 1,
+      "status": "offen",
       "notiz": ""
     }
   ]
